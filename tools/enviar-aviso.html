@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>myEggs — enviar aviso</title>
+  <style>
+    :root { --ink: #1F1A3D; --paper: #FFFDF6; --yolk: #FFC21A; --sky: #9ADCF7; --stage: #2F3E9E; --alert: #C8262B; --ok: #1E7F4F; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px; background: var(--sky); color: var(--ink); font: 600 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+    main { max-width: 760px; margin: 0 auto; background: var(--paper); border: 4px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--ink); padding: 22px; }
+    h1 { margin: 0 0 4px; font-size: 26px; }
+    h2 { margin: 24px 0 8px; font-size: 19px; }
+    label { display: block; font-weight: 800; margin: 14px 0 4px; }
+    input, textarea { width: 100%; padding: 9px 10px; font: 600 15px system-ui, sans-serif; border: 2px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); }
+    textarea { min-height: 70px; resize: vertical; }
+    .count { float: right; font-weight: 600; opacity: .7; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button { font: 800 16px system-ui, sans-serif; padding: 10px 16px; border: 3px solid var(--ink); border-radius: 10px; background: var(--yolk); color: var(--ink); cursor: pointer; box-shadow: 0 4px 0 var(--ink); }
+    button.secondary { background: #fff; }
+    button:disabled { opacity: .5; cursor: default; }
+    button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .status { margin-top: 12px; min-height: 1.4em; font-weight: 800; }
+    .status.err { color: var(--alert); }
+    .status.ok { color: var(--ok); }
+    .preview { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 12px; }
+    .preview img { width: 44px; height: 44px; border-radius: 10px; }
+    .preview b { display: block; }
+    .preview span { display: block; opacity: .85; white-space: pre-wrap; word-break: break-word; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px dashed rgba(31,26,61,.25); }
+    .big { font-size: 34px; font-weight: 900; color: var(--stage); }
+    .tip { font-size: 13px; opacity: .8; }
+    label.inline { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; margin: 8px 0 0; }
+    label.inline input { width: auto; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Enviar aviso do myEggs</h1>
+  <p class="tip">Página só para você. Abra direto do computador (não publique).</p>
+
+  <label for="api">Servidor</label>
+  <input id="api" value="https://myeggs-api.onrender.com">
+
+  <label for="token">Senha (ADMIN_TOKEN)</label>
+  <input id="token" type="password" autocomplete="off">
+  <label class="inline"><input id="remember" type="checkbox"> lembrar neste computador</label>
+
+  <div class="row"><button id="btn-status" class="secondary" type="button">Ver inscritos</button></div>
+  <div id="subs" hidden><span class="big" id="subs-n">0</span> pessoas recebem os avisos</div>
+
+  <h2>Mensagem</h2>
+  <label for="title">Título <span class="count" id="c-title">0/60</span></label>
+  <input id="title" maxlength="60" placeholder="Novidade no myEggs!">
+  <label for="body">Texto <span class="count" id="c-body">0/160</span></label>
+  <textarea id="body" maxlength="160" placeholder="Tem figurante novo em cena. Vem ver se você ainda é do top 5."></textarea>
+  <label for="url">Link ao tocar (opcional)</label>
+  <input id="url" value="https://myeggsgame.netlify.app/">
+
+  <h2>Prévia</h2>
+  <div class="preview">
+    <img src="../frontend/assets/icons/icon-192.png" alt="">
+    <div><b id="p-title">myEggs</b><span id="p-body">…</span></div>
+  </div>
+
+  <div class="row"><button id="btn-send" type="button">Enviar para todos</button></div>
+  <div id="status" class="status" role="status"></div>
+
+  <h2>Últimos envios</h2>
+  <table>
+    <thead><tr><th>Quando</th><th>Título</th><th>Situação</th><th>Entregues</th><th>Removidos</th><th>Falhas</th></tr></thead>
+    <tbody id="log"><tr><td colspan="6">Clique em "Ver inscritos".</td></tr></tbody>
+  </table>
+  <p class="tip">"Removidos" são aparelhos que desinstalaram ou bloquearam: o servidor apaga sozinho.</p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const KEY = "myeggs-admin-token";
+  try { const t = localStorage.getItem(KEY); if (t) { $("token").value = t; $("remember").checked = true; } } catch (e) {}
+
+  function setStatus(msg, kind) { $("status").textContent = msg; $("status").className = "status " + (kind || ""); }
+  function rememberToken() {
+    try { $("remember").checked ? localStorage.setItem(KEY, $("token").value) : localStorage.removeItem(KEY); } catch (e) {}
+  }
+
+  async function call(method, body) {
+    const base = $("api").value.replace(/\/+$/, "");
+    const res = await fetch(base + "/api/admin/push", {
+      method,
+      headers: Object.assign({ Authorization: "Bearer " + $("token").value.trim() }, body ? { "Content-Type": "application/json" } : {}),
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || j.ok === false) throw new Error(j.error || ("Erro " + res.status));
+    return j;
+  }
+
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const when = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+
+  async function loadStatus() {
+    rememberToken();
+    setStatus("Consultando… (se o servidor estiver dormindo, leva até 1 minuto)");
+    try {
+      const j = await call("GET");
+      $("subs").hidden = false;
+      $("subs-n").textContent = Number(j.subscribers).toLocaleString("pt-BR");
+      $("log").innerHTML = (j.log || []).map((r) =>
+        `<tr><td>${when(r.created_at)}</td><td>${esc(r.title)}</td><td>${esc(r.status)}</td><td>${r.sent}/${r.total}</td><td>${r.removed}</td><td>${r.failed}</td></tr>`
+      ).join("") || '<tr><td colspan="6">Nenhum envio ainda.</td></tr>';
+      setStatus(j.enabled ? "" : "Faltam as chaves VAPID no Render.", j.enabled ? "" : "err");
+      return j;
+    } catch (e) {
+      setStatus(e.message, "err");
+      return null;
+    }
+  }
+
+  function updatePreview() {
+    $("c-title").textContent = $("title").value.length + "/60";
+    $("c-body").textContent = $("body").value.length + "/160";
+    $("p-title").textContent = $("title").value || "myEggs";
+    $("p-body").textContent = $("body").value || "…";
+  }
+  ["title", "body"].forEach((id) => $(id).addEventListener("input", updatePreview));
+  updatePreview();
+
+  $("btn-status").addEventListener("click", loadStatus);
+
+  $("btn-send").addEventListener("click", async () => {
+    const title = $("title").value.trim(), body = $("body").value.trim(), url = $("url").value.trim();
+    if (!title || !body) { setStatus("Preencha título e texto.", "err"); return; }
+    const st = await loadStatus();
+    if (!st) return;
+    if (!confirm(`Enviar para ${st.subscribers} pessoas?\n\n${title}\n${body}`)) return;
+    $("btn-send").disabled = true;
+    setStatus("Enviando…");
+    try {
+      await call("POST", { title, body, url });
+      setStatus("Envio iniciado. Atualizando a lista em alguns segundos…", "ok");
+      setTimeout(loadStatus, 8000);
+    } catch (e) {
+      setStatus(e.message, "err");
+    } finally {
+      setTimeout(() => { $("btn-send").disabled = false; }, 4000);
+    }
+  });
+</script>
+</body>
+</html>

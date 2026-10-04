@@ -215,7 +215,7 @@
     paused: false,
     score: 0, lives: LIVES, hits: 0, heads: 0, streak: 0,
     playId: null, playPromise: null, submitted: false,
-    shake: 0, overIn: 0, time: 0,
+    shake: 0, overIn: 0, time: 0, playT: 0, log: [],
   };
   const egg = { x: 0, y: 0, vx: 0, vy: 0, mode: "idle", turnIn: 0, respawnIn: 0, spawnT: 1 };
   const tgt = { x: 0, dir: 1, mul: 1, flipIn: 1.5, hitT: 0, splats: [] };
@@ -334,6 +334,7 @@
     const pts = kind === "head" ? 3 : 1;
     G.score += pts; G.hits += 1; G.streak += 1;
     if (kind === "head") G.heads += 1;
+    G.log.push([Math.round(G.playT * 1000), kind === "head" ? "h" : "b"]);   // registro para o servidor validar
     tgt.hitT = 0.55;
     tgt.splats.push({ dx: egg.x - tgt.x, dy: egg.y - tgtTop(), t: 1.6, r: L.eggRx * rand(0.9, 1.25), seed: Math.random() * 10 });
     burst(egg.x, egg.y, 14);
@@ -347,6 +348,7 @@
 
   function onMiss() {
     G.lives -= 1; G.streak = 0;
+    G.log.push([Math.round(G.playT * 1000), "m"]);
     egg.y = L.groundY - L.eggRy * 0.3;
     fx.ground.push({ x: egg.x, t: 2.2, r: L.eggRx * rand(1.1, 1.4), seed: Math.random() * 10 });
     burst(egg.x, L.groundY - 4, 10);
@@ -435,6 +437,7 @@
   // ------------------------------------------------------------ Update
   function update(dt) {
     G.time += dt;
+    if (G.state === "playing") G.playT += dt;
     updateTarget(dt);
     updateScene(dt);
     egg.spawnT = Math.min(1, egg.spawnT + dt * 5);
@@ -826,7 +829,7 @@
   // ------------------------------------------------------------ Fluxo
   function startGame() {
     audio();
-    Object.assign(G, { state: "playing", paused: false, score: 0, lives: LIVES, hits: 0, heads: 0, streak: 0, playId: null, submitted: false, shake: 0 });
+    Object.assign(G, { state: "playing", paused: false, score: 0, lives: LIVES, hits: 0, heads: 0, streak: 0, playId: null, submitted: false, shake: 0, playT: 0, log: [] });
     fx.parts = []; fx.texts = []; fx.ground = [];
     stopScene(true); scene.lastKind = null;
     tgt.splats = []; tgt.hitT = 0; tgt.x = W / 2; tgt.dir = sign(); tgt.mul = 1; tgt.flipIn = rand(1.2, 2.2);
@@ -894,7 +897,7 @@
     }
     try {
       G.submitted = true;
-      const j = await api("/api/score", { play_id: playId, name, score: G.score });
+      const j = await api("/api/score", { play_id: playId, name, score: G.score, log: G.log });
       top = j.top || top;
       lastSaved = { name, score: G.score };
       renderBoards();
@@ -944,11 +947,11 @@
   const SHARE_URL = CFG.SHARE_URL || (location.origin + "/");
   const toastEl = $("#toast");
   let toastTimer = 0;
-  function toast(msg) {
+  function toast(msg, ms) {
     toastEl.textContent = msg;
     toastEl.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2600);
+    toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms || 2600);
   }
 
   // ---------- Card de resultado (imagem 1080x1920, formato Stories)
@@ -1194,6 +1197,106 @@
   $$("[data-share]").forEach((b) => b.addEventListener("click", () => share(b.dataset.share)));
   setTimeout(() => prepareCard("menu"), 1200);    // card do menu, sem atrapalhar o carregamento
 
+  // ------------------------------------------------------------ Avisos (Web Push)
+  const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const STANDALONE = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  const pushBtnMenu = $("#btn-push-menu");
+  const pushBtnOver = $("#btn-push-over");
+  let pushKey = null;          // chave pública do servidor (null = avisos desligados lá)
+  let pushSub = null;          // inscrição deste aparelho
+  let pushBusy = false;
+
+  function b64urlToBytes(b64) {
+    const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+    const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(raw, (ch) => ch.charCodeAt(0));
+  }
+  function sameKey(sub, key) {
+    try {
+      const a = new Uint8Array(sub.options.applicationServerKey), b = b64urlToBytes(key);
+      return a.length === b.length && a.every((v, i) => v === b[i]);
+    } catch (e) { return true; }
+  }
+
+  function renderPush() {
+    const denied = PUSH_OK && Notification.permission === "denied";
+    const iosHint = !PUSH_OK && IS_IOS && !STANDALONE;     // iPhone no Safari: precisa instalar
+    const available = !!pushKey && !denied && (PUSH_OK || iosHint);
+    pushBtnMenu.hidden = !available || iosHint;
+    pushBtnMenu.textContent = pushSub ? "🔕 Desativar avisos" : "🔔 Ativar avisos de novidades";
+    pushBtnOver.hidden = !available || !!pushSub;
+  }
+
+  async function syncPush() {
+    try {
+      const j = await api("/api/push/key", undefined, 60000);
+      pushKey = j.key;
+    } catch (e) { pushKey = null; }
+    if (pushKey && PUSH_OK) {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        pushSub = reg ? await reg.pushManager.getSubscription() : null;
+        if (pushSub && !sameKey(pushSub, pushKey)) { await pushSub.unsubscribe(); pushSub = null; }
+        // reconfirma a inscrição no servidor uma vez por dia (mantém o endereço em dia)
+        const today = new Date().toISOString().slice(0, 10);
+        if (pushSub && store.get("pushSync", "") !== today) {
+          await api("/api/push/subscribe", { subscription: pushSub.toJSON() });
+          store.set("pushSync", today);
+        }
+      } catch (e) { /* segue sem avisos */ }
+    }
+    renderPush();
+  }
+
+  async function enablePush() {
+    if (!PUSH_OK) {
+      if (IS_IOS && !STANDALONE) toast("No iPhone, toque em Compartilhar e em \"Adicionar à Tela de Início\". Aí os avisos funcionam.", 6000);
+      return;
+    }
+    const perm = await Notification.requestPermission();   // primeira coisa após o toque
+    if (perm !== "granted") {
+      toast(perm === "denied" ? "Avisos bloqueados. Dá para liberar nas configurações do navegador." : "Tudo bem, fica para a próxima.", 4000);
+      renderPush();
+      return;
+    }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (sub && !sameKey(sub, pushKey)) { await sub.unsubscribe(); sub = null; }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlToBytes(pushKey) });
+      await api("/api/push/subscribe", { subscription: sub.toJSON() });
+      store.set("pushSync", new Date().toISOString().slice(0, 10));
+      pushSub = sub;
+      toast("Pronto! Você vai receber as novidades do myEggs.");
+    } catch (e) {
+      toast("Não deu para ativar agora. Tente mais tarde.");
+    }
+    renderPush();
+  }
+
+  async function disablePush() {
+    const sub = pushSub;
+    pushSub = null;
+    try {
+      if (sub) {
+        await api("/api/push/unsubscribe", { endpoint: sub.endpoint }).catch(() => {});
+        await sub.unsubscribe();
+      }
+      toast("Avisos desativados.");
+    } catch (e) { /* já estava desativado */ }
+    renderPush();
+  }
+
+  async function togglePush() {
+    if (pushBusy || !pushKey) return;
+    pushBusy = true;
+    try { await (pushSub ? disablePush() : enablePush()); } finally { pushBusy = false; }
+  }
+  pushBtnMenu.addEventListener("click", togglePush);
+  pushBtnOver.addEventListener("click", togglePush);
+  setTimeout(syncPush, 1500);
+
   // ------------------------------------------------------------ PWA
   const installBtn = $("#btn-install");
   let installEvt = null;
@@ -1226,9 +1329,10 @@
   loadLeaderboard();                 // também acorda o Render (plano free)
   requestAnimationFrame(frame);
 
-  // Ganchos de teste / exportação de sprites (usados só em desenvolvimento)
-  window.MYEGGS = {
+  // Ganchos de teste: só no computador de desenvolvimento (nunca no site publicado)
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.MYEGGS = {
     G, egg, tgt, L, voices, playVoice, scene, SCN, cards, drawCard,
+    push: () => ({ key: pushKey, sub: pushSub, ok: PUSH_OK }), syncPush,
     exportSprite(kind, w, h) {
       const c = document.createElement("canvas"); c.width = w; c.height = h;
       const main = ctx; ctx = c.getContext("2d");

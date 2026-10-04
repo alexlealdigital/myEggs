@@ -40,6 +40,30 @@ Add new site > Import from Git > `myEggs`. Não precisa mexer em nada:
 o `netlify.toml` já manda publicar a pasta `frontend`.
 Depois, coloque a URL final em `ALLOWED_ORIGINS` no Render.
 
+## Avisos (notificações)
+Quem aceita recebe avisos no celular ou no computador, mesmo com o jogo fechado
+(no iPhone, só com o app instalado na tela inicial).
+
+Configuração (uma vez):
+1. Supabase: rode `backend/schema_push.sql` (só cria tabelas novas; ranking e contador não mudam).
+2. Abra `tools/gerar-chaves-push.html` no Chrome, clique em Gerar e cole no Render > Environment:
+   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `ADMIN_TOKEN` e `VAPID_SUBJECT` (`mailto:seu-email`).
+3. Confira `https://myeggs-api.onrender.com/api/health`: `"push": true` e `"admin": true`.
+
+Para enviar: abra `tools/enviar-aviso.html` no computador, cole o `ADMIN_TOKEN`,
+escreva título e texto e clique em Enviar. Aparelhos que desinstalaram são apagados sozinhos.
+Uma ou duas por semana no máximo, e nada de conteúdo eleitoral.
+
+Para testar na prévia do Netlify, deixe `ALLOWED_ORIGINS` assim no Render:
+`https://myeggsgame.netlify.app,^https://[a-z0-9]+--myeggsgame\.netlify\.app$`
+
+## Ranking: proteção e moderação
+- O jogo envia o registro de cada acerto e erro com o tempo; o servidor confere se a
+  partida é fisicamente possível (soma, ritmo, 3 erros no fim, tempo real x tempo de jogo)
+  e recusa ritmo acima de 2,2 pontos/s (os melhores jogadores reais fazem ~1,3).
+- Para remover alguém do ranking: abra `tools/moderar-ranking.html` no computador,
+  cole o `ADMIN_TOKEN`, clique em Carregar e em Remover. Linhas vermelhas têm ritmo suspeito.
+
 ## Arte
 Sprites em `frontend/assets/sprites/`:
 - `ovo.png` 4:5

@@ -1,6 +1,6 @@
 /* myEggs — service worker
    Troque VERSION a cada deploy que mudar arquivos (o subir-github.bat faz isso sozinho). */
-const VERSION = "myeggs-20260930-230800";
+const VERSION = "myeggs-20261004-084237";
 const CORE = [
   "./",
   "./index.html",
@@ -82,4 +82,35 @@ self.addEventListener("fetch", (e) => {
 
   if (req.destination === "image") e.respondWith(staleWhileRevalidate(req));
   else e.respondWith(networkFirst(req));
+});
+
+// ---------- Avisos (Web Push)
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(
+    self.registration.showNotification(d.title || "myEggs", {
+      body: d.body || "",
+      icon: "assets/icons/icon-192.png",
+      data: { url: d.url || "./" },
+      tag: "myeggs-aviso",
+      renotify: true,
+      lang: "pt-BR"
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const scope = self.registration.scope;
+  const target = new URL((e.notification.data && e.notification.data.url) || "./", scope).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      if (target.startsWith(scope)) {
+        const open = list.find((c) => c.url.startsWith(scope));
+        if (open) return open.focus();                 // jogo já aberto: só traz para frente
+      }
+      return self.clients.openWindow(target);
+    })
+  );
 });

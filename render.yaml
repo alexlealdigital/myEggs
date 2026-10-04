@@ -16,3 +16,12 @@ services:
         sync: false
       - key: ALLOWED_ORIGINS
         sync: false
+      # Avisos (Web Push) — gere em tools/gerar-chaves-push.html
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
