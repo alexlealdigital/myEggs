@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#9ADCF7">
+  <title>Anuncie no myEggs</title>
+  <meta name="description" content="Seu anúncio e o seu cupom no fim de cada partida do myEggs, para quem joga na sua cidade.">
+  <meta property="og:title" content="Anuncie no myEggs">
+  <meta property="og:description" content="Seu anúncio e o seu cupom no fim de cada partida, para quem joga na sua cidade.">
+  <meta property="og:image" content="https://myeggsgame.netlify.app/assets/icons/icon-512.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/icons/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body { overflow: auto; }
+    .pagina {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100%;
+      padding: calc(var(--safe-top) + 20px) 18px calc(var(--safe-bottom) + 28px);
+      background: var(--sky);
+    }
+    .pagina .panel { max-width: none; animation: none; }
+    .pagina h1 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(34px, 10vw, 46px);
+      line-height: 1;
+      text-wrap: balance;
+    }
+    .numeros { margin: 14px 0 4px; }
+    .numero {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 40px;
+      line-height: 1;
+      color: var(--stage);
+    }
+    .numero-rotulo { display: block; margin: 4px 0 12px; font-size: 15px; }
+    .passos { margin: 18px 0 6px; padding: 0; list-style: none; text-align: left; counter-reset: p; }
+    .passos li {
+      counter-increment: p;
+      position: relative;
+      padding: 10px 0 10px 40px;
+      border-bottom: 2px dashed rgba(31, 26, 61, .18);
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .passos li:last-child { border-bottom: 0; }
+    .passos li::before {
+      content: counter(p);
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      background: var(--yolk);
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+    }
+    .preco { margin: 14px 0 0; font-size: 18px; }
+    .preco[hidden] { display: none; }
+    .nota { margin: 14px 0 0; font-size: 13px; font-weight: 700; color: var(--stage); }
+    a.btn { text-decoration: none; margin-top: 18px; }
+    .voltar { display: inline-block; margin-top: 14px; color: var(--ink); font-size: 15px; }
+  </style>
+</head>
+<body>
+  <main class="pagina">
+    <section class="panel">
+      <h1>Anuncie no myEggs</h1>
+      <p class="lead">Seu anúncio e o seu cupom aparecem no fim de cada partida, para quem joga perto da sua loja.</p>
+
+      <div class="numeros">
+        <span class="numero" id="n-total">…</span>
+        <span class="numero-rotulo">partidas jogadas no Brasil</span>
+        <span class="numero" id="n-local">…</span>
+        <span class="numero-rotulo" id="n-local-rotulo">partidas nos últimos 7 dias na sua região</span>
+      </div>
+
+      <ol class="passos">
+        <li>Você manda o nome da loja, a oferta e o cupom (e o logo, se quiser).</li>
+        <li>O anúncio aparece no fim da partida para quem joga na sua cidade, com o botão para o seu WhatsApp.</li>
+        <li>Você acompanha quantas vezes ele apareceu e quantas pessoas clicaram.</li>
+      </ol>
+
+      <p class="preco" id="preco" hidden></p>
+
+      <a class="btn" id="contato" href="https://www.instagram.com/lizards_games/" target="_blank" rel="noopener">Quero anunciar</a>
+      <p class="nota">Todo anúncio passa por aprovação antes de entrar no jogo.</p>
+      <a class="voltar" href="/">Voltar para o jogo</a>
+    </section>
+  </main>
+
+  <script src="/config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var CFG = window.MYEGGS_CONFIG || {};
+      var AD = CFG.ANUNCIOS || {};
+      var API = String(CFG.API_BASE || "").replace(/\/+$/, "");
+      var fmt = function (n) { return Number(n).toLocaleString("pt-BR"); };
+      var $ = function (s) { return document.querySelector(s); };
+
+      if (AD.preco) { $("#preco").textContent = AD.preco; $("#preco").hidden = false; }
+
+      var cidadeTxt = "";
+      function contato() {
+        var zap = String(AD.whatsapp || "").replace(/\D/g, "");
+        if (!zap) return;
+        var msg = "Olá! Quero anunciar no " + (AD.nomeJogo || "myEggs") + (cidadeTxt ? " em " + cidadeTxt : "") + ".";
+        $("#contato").href = "https://wa.me/" + zap + "?text=" + encodeURIComponent(msg);
+      }
+      contato();
+
+      // Total do Brasil (contador do jogo, no Render: pode demorar se o servidor estiver dormindo)
+      if (API) {
+        fetch(API + "/api/leaderboard", { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j && j.total_plays != null) $("#n-total").textContent = fmt(j.total_plays); })
+          .catch(function () { $("#n-total").textContent = "—"; });
+      }
+
+      // Estimativa da região de quem abriu a página (últimos 7 dias)
+      fetch("/ads/numeros?jogo=" + encodeURIComponent(AD.jogo || "myeggs"), { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.semana) throw new Error("sem dados");
+          var s = j.semana;
+          if (j.cidade && s.semana_cidade > 0) {
+            cidadeTxt = j.cidade;
+            $("#n-local").textContent = fmt(s.semana_cidade);
+            $("#n-local-rotulo").textContent = "partidas nos últimos 7 dias em " + j.cidade;
+          } else if (j.uf && s.semana_uf > 0) {
+            cidadeTxt = j.uf;
+            $("#n-local").textContent = fmt(s.semana_uf);
+            $("#n-local-rotulo").textContent = "partidas nos últimos 7 dias no seu estado (" + j.uf + ")";
+          } else {
+            $("#n-local").textContent = fmt(s.semana_brasil || 0);
+            $("#n-local-rotulo").textContent = "partidas nos últimos 7 dias no Brasil";
+          }
+          contato();
+        })
+        .catch(function () {
+          $("#n-local").textContent = "—";
+        });
+    })();
+  </script>
+</body>
+</html>

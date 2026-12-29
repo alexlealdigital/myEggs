@@ -15,3 +15,9 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# vigia do subir (scripts\vigia_subir.py do virejogo)
+.subir
+.subir.processando
+subir-status.json
+subir.log

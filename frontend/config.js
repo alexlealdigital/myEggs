@@ -10,6 +10,20 @@
     // Endereço usado no botão Compartilhar (sempre o oficial, mesmo na prévia do Netlify)
     SHARE_URL: "https://myeggsgame.netlify.app/",
 
+    // Anúncios por cidade (anuncios.js + netlify/edge-functions/anuncios.ts).
+    //   jogo:     nome do jogo no banco (ads_anuncios.jogo)
+    //   anuncie:  página "Anuncie aqui"
+    //   whatsapp: número para o anunciante falar com a gente, só dígitos
+    //             com 55 e DDD (ex.: "5561900000000"). Vazio = Instagram da Lizards.
+    //   preco:    texto do preço na página Anuncie (ex.: "R$ 29 por semana"). Vazio = não mostra.
+    ANUNCIOS: {
+      jogo: "myeggs",
+      nomeJogo: "myEggs",
+      anuncie: "/anuncie/",
+      whatsapp: "",
+      preco: ""
+    },
+
     // Sprites. Se um arquivo não existir, o jogo desenha a versão vetorial.
     //   ovo.png            4:5   (ex.: 160x200)
     //   alvo.png           10:13 (ex.: 400x520)

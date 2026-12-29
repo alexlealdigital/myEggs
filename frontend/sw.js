@@ -1,12 +1,13 @@
 /* myEggs — service worker
    Troque VERSION a cada deploy que mudar arquivos (o subir-github.bat faz isso sozinho). */
-const VERSION = "myeggs-20261004-084237";
+const VERSION = "myeggs-20261229-100244";
 const CORE = [
   "./",
   "./index.html",
   "./style.css",
   "./config.js",
   "./game.js",
+  "./anuncios.js",
   "./manifest.webmanifest",
   "./assets/sprites/ovo.png",
   "./assets/sprites/alvo.png",
@@ -79,6 +80,8 @@ self.addEventListener("fetch", (e) => {
   }
   // Qualquer outra origem (API no Render) passa direto, sem cache
   if (url.origin !== self.location.origin) return;
+  // Anúncios: sempre da rede, nunca do cache (contagem por cidade e sorteio)
+  if (url.pathname.startsWith("/ads/")) return;
 
   if (req.destination === "image") e.respondWith(staleWhileRevalidate(req));
   else e.respondWith(networkFirst(req));

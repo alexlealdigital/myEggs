@@ -415,3 +415,69 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .panel, .score-box.pop { animation: none; }
 }
+
+/* ---------- Anúncio por cidade (anuncios.js) ---------- */
+.ad-slot { margin: 16px 0 0; }
+.ad-slot[hidden] { display: none; }
+.ad-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  text-align: left;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--shell);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform .08s, box-shadow .08s;
+  animation: panel-in .28s cubic-bezier(.2, 1.4, .4, 1);
+}
+.ad-card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.ad-card:focus-visible { outline: 3px solid var(--alert); outline-offset: 3px; }
+.ad-tag {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--stage);
+}
+.ad-body { display: flex; gap: 10px; align-items: center; }
+.ad-img {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.ad-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ad-nome { font-size: 13px; font-weight: 900; color: var(--stage); }
+.ad-titulo { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1.1; }
+.ad-texto { font-size: 14px; font-weight: 700; line-height: 1.3; }
+.ad-cupom {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 2px dashed var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.ad-cupom small { font-size: 12px; font-weight: 900; text-transform: uppercase; }
+.ad-cupom strong { font-family: var(--font-display); font-weight: 400; font-size: 22px; letter-spacing: .04em; }
+.ad-botao {
+  display: block;
+  padding: 9px 12px 7px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  text-align: center;
+  background: var(--yolk);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+}
+.ad-card--casa { background: var(--paper); border-style: dashed; }
+.ad-card--casa .ad-botao { background: var(--sky); }

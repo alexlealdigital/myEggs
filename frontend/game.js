@@ -12,6 +12,7 @@
   }
 
   const CFG = window.MYEGGS_CONFIG || {};
+  if (window.BrooAnuncios && CFG.ANUNCIOS) window.BrooAnuncios.configurar(CFG.ANUNCIOS);
   const API = String(CFG.API_BASE || "").replace(/\/+$/, "");
   const LIVES = 3;
   const TOP_N = 5;
@@ -838,6 +839,9 @@
     ui.menu.hidden = true; ui.over.hidden = true; ui.pause.hidden = true; ui.hud.hidden = false;
     stage.classList.add("playing");
 
+    // Anúncio do fim da partida: conta a partida na cidade e já sorteia (anuncios.js)
+    if (window.BrooAnuncios) window.BrooAnuncios.novaPartida();
+
     // Conta a jogada em paralelo; o jogo não espera a rede.
     G.playPromise = api("/api/play", {}, 60000)
       .then((j) => {
@@ -875,6 +879,7 @@
     }
 
     ui.hud.hidden = true;
+    if (window.BrooAnuncios) window.BrooAnuncios.mostrar($("#ad-slot"));
     ui.over.hidden = false;
     ui.again.focus({ preventScroll: true });
     prepareCard("score");              // deixa a imagem pronta antes do clique
