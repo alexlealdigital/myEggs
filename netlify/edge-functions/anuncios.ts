@@ -234,7 +234,7 @@ export default async (req: Request, context: { geo?: Geo }) => {
       const cep = (url.searchParams.get("cep") || "").replace(/\D/g, "");
       if (!/^[0-9]{8}$/.test(cep)) return json({ ok: false, erro: "CEP inválido" }, 400);
       const r = await consultarCep(cep);
-      if (!r) return json({ ok: false, erro: "CEP não encontrado" }, 404);
+      if (!r) return json({ ok: false, erro: "CEP não encontrado. Use o CEP da rua da loja." }, 404);
       return json({ ok: true, ...r });
     }
 
@@ -261,7 +261,7 @@ export default async (req: Request, context: { geo?: Geo }) => {
 
       // a cidade vem do CEP (o navegador não escolhe a cidade principal)
       const local = await consultarCep(cep);
-      if (!local) return json({ ok: false, erro: "Não achei esse CEP." }, 400);
+      if (!local) return json({ ok: false, erro: "Não achei esse CEP. Use o CEP da rua da loja." }, 400);
       const escolhidas = (Array.isArray(b.vizinhas) ? b.vizinhas : [])
         .map((c: unknown) => String(c))
         .filter((c: string) => /^[A-Z]{2}\|.{2,60}$/.test(c))
