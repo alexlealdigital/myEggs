@@ -6,6 +6,7 @@
      BrooAnuncios.configurar({ jogo: "myeggs" });
      BrooAnuncios.novaPartida();             // no "Jogar": conta a partida e já sorteia
      BrooAnuncios.mostrar(elementoDoCartao); // no fim da partida
+     BrooAnuncios.intervalo(overlay, aoFechar) // 1x por partida, tela cheia (só com anunciante)
 
    Sem anunciante na cidade, mostra "Sua loja aqui" com link para /anuncie/.
    Se a rede falhar, o cartão simplesmente não aparece: o jogo nunca espera.
@@ -19,6 +20,7 @@
     anuncie: "/anuncie/",
     nomeJogo: "",
     pedido: null,   // Promise da última partida
+    ultimo: null,   // resposta da partida atual, quando já chegou
     vistos: {},     // exibição contada uma vez por partida
   };
 
@@ -126,8 +128,49 @@
     novaPartida: function () {
       if (!S.jogo) return null;
       partidaN++;
+      var n = partidaN;
+      S.ultimo = null;
       S.pedido = pedir(true);
+      S.pedido.then(function (j) { if (n === partidaN) S.ultimo = j; });
       return S.pedido;
+    },
+
+    /**
+     * Intervalo: o anúncio em tela cheia, com "Pular" depois de 3 segundos.
+     * Só aparece com anunciante de verdade (o "Sua loja aqui" não interrompe
+     * ninguém). Devolve true se mostrou; `aoFechar` roda quando a pessoa sai.
+     */
+    intervalo: function (alvo, aoFechar) {
+      var j = S.ultimo;
+      if (!alvo || !j || !j.anuncio || !j.anuncio.id) return false;
+      var n = partidaN;
+      alvo.innerHTML = "";
+      var painel = el("div", "panel panel-intervalo");
+      painel.appendChild(el("p", "intervalo-topo", "Intervalo"));
+      painel.appendChild(cartaoAnuncio(j.anuncio, j.cidade || ""));
+      var botao = el("button", "btn btn-pular", "Voltar ao jogo em 3");
+      botao.type = "button";
+      botao.disabled = true;
+      painel.appendChild(botao);
+      alvo.appendChild(painel);
+      alvo.hidden = false;
+      contarVisto(j.anuncio.id, n + ":i:" + j.anuncio.id);
+      var falta = 3;
+      var t = setInterval(function () {
+        falta--;
+        if (falta > 0) { botao.textContent = "Voltar ao jogo em " + falta; return; }
+        clearInterval(t);
+        botao.disabled = false;
+        botao.textContent = "Voltar ao jogo";
+        botao.focus();
+      }, 1000);
+      botao.addEventListener("click", function () {
+        clearInterval(t);
+        alvo.hidden = true;
+        alvo.innerHTML = "";
+        if (typeof aoFechar === "function") aoFechar();
+      });
+      return true;
     },
 
     /** No fim da partida: põe o cartão dentro de `alvo` (ou esconde, se não houver nada). */

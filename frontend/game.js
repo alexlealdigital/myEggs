@@ -360,6 +360,19 @@
     if (G.lives === SCN.triggerLives) startScene();
     if (G.lives <= 0) { egg.mode = "dead"; G.overIn = 0.7; }
     else { egg.mode = "wait"; egg.respawnIn = 0.45; }
+    // Intervalo com anúncio: uma vez por partida, no primeiro ovo perdido
+    if (G.lives === LIVES - 1) setTimeout(mostrarIntervalo, 650);
+  }
+
+  function mostrarIntervalo() {
+    if (!window.BrooAnuncios || G.state !== "playing" || G.paused || G.intervalo) return;
+    const el = document.getElementById("intervalo");
+    const mostrou = window.BrooAnuncios.intervalo(el, () => {
+      G.intervalo = false;
+      G.paused = false;
+      last = performance.now();
+    });
+    if (mostrou) { G.paused = true; G.intervalo = true; }
   }
 
   // ------------------------------------------------------------ Efeitos
@@ -835,7 +848,9 @@
   // ------------------------------------------------------------ Fluxo
   function startGame() {
     audio();
-    Object.assign(G, { state: "playing", paused: false, score: 0, lives: LIVES, hits: 0, heads: 0, streak: 0, playId: null, submitted: false, shake: 0, playT: 0, log: [] });
+    const intervaloEl = document.getElementById("intervalo");
+    if (intervaloEl) { intervaloEl.hidden = true; intervaloEl.innerHTML = ""; }
+    Object.assign(G, { state: "playing", paused: false, intervalo: false, score: 0, lives: LIVES, hits: 0, heads: 0, streak: 0, playId: null, submitted: false, shake: 0, playT: 0, log: [] });
     fx.parts = []; fx.texts = []; fx.ground = [];
     stopScene(true); scene.lastKind = null;
     tgt.splats = []; tgt.hitT = 0; tgt.x = W / 2; tgt.dir = sign(); tgt.mul = 1; tgt.flipIn = rand(1.2, 2.2);
@@ -924,6 +939,7 @@
     if (G.state === "playing" && !G.paused) { G.paused = true; ui.pause.hidden = false; }
   }
   function resumeGame() {
+    if (G.intervalo) return;
     G.paused = false; ui.pause.hidden = true; last = performance.now();
   }
 
@@ -941,6 +957,7 @@
   window.addEventListener("keydown", (e) => {
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON")) return;
     if (e.code === "Space" || e.code === "ArrowDown" || e.code === "Enter") {
+      if (G.intervalo) return;
       e.preventDefault();
       if (G.paused) resumeGame();
       else if (G.state === "playing") dropEgg();

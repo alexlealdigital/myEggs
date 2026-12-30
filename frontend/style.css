@@ -188,22 +188,22 @@ body {
 .btn {
   display: block;
   width: 100%;
-  padding: 16px 18px 15px;
+  padding: 14px 18px 13px;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 26px;
+  font-size: 20px;
   line-height: 1;
   color: #fff;
   background: linear-gradient(180deg, #FF9A6E 0%, var(--coral) 100%);
   border: 0;
-  border-radius: 22px;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 7px 0 var(--coral-base), 0 16px 24px -8px rgba(255, 122, 89, .55);
+  border-radius: 18px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 5px 0 var(--coral-base), 0 12px 20px -8px rgba(255, 122, 89, .5);
   text-shadow: 0 1px 0 rgba(160, 60, 30, .35);
   cursor: pointer;
   transition: transform .08s, box-shadow .08s;
 }
 .btn:active {
-  transform: translateY(5px);
+  transform: translateY(4px);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 2px 0 var(--coral-base), 0 6px 12px -6px rgba(255, 122, 89, .55);
 }
 .btn:focus-visible,
@@ -216,12 +216,12 @@ body {
 .btn:disabled { opacity: .6; cursor: default; }
 
 .btn-secondary {
-  margin-top: 14px;
-  padding: 13px 16px 12px;
-  font-size: 20px;
+  margin-top: 12px;
+  padding: 12px 16px 11px;
+  font-size: 16px;
   color: var(--ink);
   background: linear-gradient(180deg, #FFFFFF 0%, #FFF1E2 100%);
-  box-shadow: inset 0 2px 0 #fff, 0 6px 0 #E8D5BF, 0 14px 20px -10px rgba(91, 58, 40, .4);
+  box-shadow: inset 0 2px 0 #fff, 0 4px 0 #E8D5BF, 0 10px 16px -10px rgba(91, 58, 40, .4);
   text-shadow: none;
 }
 .btn-secondary:active {
@@ -232,9 +232,9 @@ body {
   width: auto;
   flex: 0 0 auto;
   padding: 11px 16px 10px;
-  font-size: 18px;
-  border-radius: 16px;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 5px 0 var(--coral-base);
+  font-size: 16px;
+  border-radius: 14px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 4px 0 var(--coral-base);
 }
 
 .btn-link {
@@ -548,10 +548,10 @@ body {
 .ad-cupom strong { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: .05em; }
 .ad-botao {
   display: block;
-  padding: 11px 12px 10px;
+  padding: 10px 12px 9px;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 18px;
+  font-size: 16px;
   text-align: center;
   color: #fff;
   background: linear-gradient(180deg, #5EDB9B 0%, #25B36A 100%);
@@ -578,15 +578,15 @@ body {
   justify-content: center;
   gap: 6px;
   margin-top: 0;
-  padding: 12px 10px 11px;
-  font-size: 17px;
+  padding: 11px 10px 10px;
+  font-size: 15px;
   text-decoration: none;
 }
 .btn-ranking { margin-top: 16px; }
 .btn-anuncie {
   color: #3F2A8C;
   background: linear-gradient(180deg, #F6F1FF 0%, #E9E0FF 100%);
-  box-shadow: inset 0 2px 0 #fff, 0 6px 0 #CFC2F2, 0 14px 20px -10px rgba(107, 95, 168, .45);
+  box-shadow: inset 0 2px 0 #fff, 0 4px 0 #CFC2F2, 0 10px 16px -10px rgba(107, 95, 168, .45);
 }
 .btn-anuncie:active { box-shadow: inset 0 2px 0 #fff, 0 1px 0 #CFC2F2; }
 .seta {
@@ -607,3 +607,27 @@ body {
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .sanfona { animation: none; } }
+
+/* ---------- Intervalo com anúncio (1x por partida) ---------- */
+.intervalo {
+  z-index: 6;
+  /* fundo opaco: o personagem do jogo não aparece junto do anúncio */
+  background: linear-gradient(180deg, #CDEBF5 0%, #FDE7D6 100%);
+}
+.panel-intervalo { padding: 18px 16px 16px; }
+.intervalo-topo {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  color: #5A5370;
+}
+.panel-intervalo .ad-card { animation: none; }
+.btn-pular { margin-top: 14px; font-size: 17px; padding: 13px 16px 12px; }
+.btn-pular:disabled {
+  opacity: 1;
+  color: #8A839C;
+  background: #EEE9E2;
+  box-shadow: inset 0 2px 0 #fff, 0 5px 0 #DCD3C8;
+  text-shadow: none;
+}
