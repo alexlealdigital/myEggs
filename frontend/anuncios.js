@@ -56,6 +56,7 @@
     card.rel = "noopener sponsored"; // "sponsored" é a marcação de link pago para buscadores
 
     var topo = el("span", "ad-tag", a.local && cidade ? "Anúncio · perto de você" : "Anúncio");
+    if (a.bairro) topo.textContent += " · " + a.bairro;
     card.appendChild(topo);
 
     var corpo = el("span", "ad-body");
@@ -101,7 +102,18 @@
 
   var partidaN = 0;
 
+  /** Prévia do cartão (página de cadastro): não conta nada e o clique não sai da página. */
+  function previa(a, cidade) {
+    var card = cartaoAnuncio(Object.assign({ id: "previa", local: true }, a), cidade || "sua cidade");
+    card.removeAttribute("href");
+    card.removeAttribute("target");
+    card.setAttribute("aria-label", "Prévia do anúncio");
+    return card;
+  }
+
   window.BrooAnuncios = {
+    previa: previa,
+
     configurar: function (o) {
       o = o || {};
       if (o.jogo) S.jogo = String(o.jogo);

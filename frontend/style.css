@@ -481,3 +481,5 @@ body {
 }
 .ad-card--casa { background: var(--paper); border-style: dashed; }
 .ad-card--casa .ad-botao { background: var(--sky); }
+
+.link-privacidade { font-size: 12px; font-weight: 800; color: var(--stage); }
