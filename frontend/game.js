@@ -777,6 +777,11 @@
         if (!marked && lastSaved && row.name === lastSaved.name && row.score === lastSaved.score) { li.classList.add("me"); marked = true; }
         ol.appendChild(li);
       });
+      // quem acabou de entrar no top 5 vê o ranking aberto na tela de fim
+      if (marked && ol.closest("#over")) {
+        const b = document.querySelector('[data-sanfona="over-ranking"]');
+        if (b) abrirSanfona(b, true);
+      }
     });
   }
 
@@ -1200,6 +1205,17 @@
     }
   }
   $$("[data-share]").forEach((b) => b.addEventListener("click", () => share(b.dataset.share)));
+
+  // Ranking em sanfona: fechado por padrão, abre no botão "Ranking"
+  function abrirSanfona(botao, abrir) {
+    const alvo = document.getElementById(botao.dataset.sanfona);
+    if (!alvo) return;
+    alvo.hidden = !abrir;
+    botao.setAttribute("aria-expanded", String(abrir));
+  }
+  $$("[data-sanfona]").forEach((b) => b.addEventListener("click", () => {
+    abrirSanfona(b, b.getAttribute("aria-expanded") !== "true");
+  }));
   setTimeout(() => prepareCard("menu"), 1200);    // card do menu, sem atrapalhar o carregamento
 
   // ------------------------------------------------------------ Avisos (Web Push)

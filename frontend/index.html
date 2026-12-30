@@ -46,10 +46,20 @@
         <button id="btn-play" class="btn" type="button">Jogar</button>
         <button class="btn btn-secondary" type="button" data-share="menu">Compartilhar</button>
         <button id="btn-install" class="btn-link" type="button" hidden>Instalar no celular</button>
+        <div class="duo">
+          <button class="btn btn-secondary btn-mini" type="button" data-sanfona="menu-ranking" aria-expanded="false" aria-controls="menu-ranking">
+            <span aria-hidden="true">🏆</span> Ranking <span class="seta" aria-hidden="true"></span>
+          </button>
+          <a class="btn btn-secondary btn-mini btn-anuncie" href="/anuncie/">
+            <span aria-hidden="true">📣</span> Anuncie aqui
+          </a>
+        </div>
+        <div id="menu-ranking" class="sanfona" hidden>
+          <h2 class="board-title">Top 5</h2>
+          <ol class="board" data-board></ol>
+        </div>
         <button id="btn-push-menu" class="btn-link" type="button" hidden>🔔 Ativar avisos de novidades</button>
         <p class="plays"><span data-plays>…</span></p>
-        <h2 class="board-title">Top 5</h2>
-        <ol class="board" data-board></ol>
 
         <footer class="credits">
           <a class="studio-link" href="https://www.instagram.com/lizards_games/" target="_blank" rel="noopener" aria-label="Lizards Games no Instagram">
@@ -80,9 +90,14 @@
         <button class="btn btn-secondary" type="button" data-share="score">Desafiar amigos</button>
         <button id="btn-push-over" class="btn-link" type="button" hidden>🔔 Me avise das novidades</button>
         <div id="ad-slot" class="ad-slot" hidden></div>
+        <button class="btn btn-secondary btn-mini btn-ranking" type="button" data-sanfona="over-ranking" aria-expanded="false" aria-controls="over-ranking">
+          <span aria-hidden="true">🏆</span> Ranking <span class="seta" aria-hidden="true"></span>
+        </button>
+        <div id="over-ranking" class="sanfona" hidden>
+          <h2 class="board-title">Top 5</h2>
+          <ol class="board" data-board></ol>
+        </div>
         <p class="plays"><span data-plays>…</span></p>
-        <h2 class="board-title">Top 5</h2>
-        <ol class="board" data-board></ol>
 
         <footer class="credits">
           <a class="studio-link" href="https://www.instagram.com/lizards_games/" target="_blank" rel="noopener" aria-label="Lizards Games no Instagram">

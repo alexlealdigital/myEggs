@@ -564,3 +564,46 @@ body {
   background: linear-gradient(180deg, #FFE7A3, var(--yolk));
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 4px 0 #E0A21C;
 }
+
+/* ---------- Ranking em sanfona + "Anuncie aqui" (capa) ---------- */
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.btn-mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 0;
+  padding: 12px 10px 11px;
+  font-size: 17px;
+  text-decoration: none;
+}
+.btn-ranking { margin-top: 16px; }
+.btn-anuncie {
+  color: #3F2A8C;
+  background: linear-gradient(180deg, #F6F1FF 0%, #E9E0FF 100%);
+  box-shadow: inset 0 2px 0 #fff, 0 6px 0 #CFC2F2, 0 14px 20px -10px rgba(107, 95, 168, .45);
+}
+.btn-anuncie:active { box-shadow: inset 0 2px 0 #fff, 0 1px 0 #CFC2F2; }
+.seta {
+  width: 9px;
+  height: 9px;
+  margin-left: 2px;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  border-radius: 2px;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .2s;
+}
+[aria-expanded="true"] .seta { transform: translateY(2px) rotate(-135deg); }
+.sanfona { margin-top: 4px; animation: sanfona-in .25s ease-out; }
+.sanfona[hidden] { display: none; }
+@keyframes sanfona-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sanfona { animation: none; } }
