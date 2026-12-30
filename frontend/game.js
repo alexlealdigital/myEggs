@@ -624,7 +624,7 @@
       const size = Math.round(L.unit * 0.075 * t.scale);
       ctx.save();
       ctx.globalAlpha = clamp(t.t / 0.3, 0, 1);
-      ctx.font = `${size}px "Lilita One", "Arial Black", sans-serif`;
+      ctx.font = `700 ${size}px "Fredoka", "Arial Black", sans-serif`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.lineJoin = "round"; ctx.lineWidth = Math.max(4, size * 0.18); ctx.strokeStyle = COLORS.ink;
       ctx.strokeText(t.text, t.x, t.y);
@@ -985,7 +985,7 @@
   function cardText(c, text, x, y, size, opts) {
     const o = Object.assign({ font: "display", fill: COLORS.ink, stroke: 0, shadow: 0, align: "center", weight: 800 }, opts || {});
     c.font = o.font === "display"
-      ? `${size}px "Lilita One", "Arial Black", sans-serif`
+      ? `700 ${size}px "Fredoka", "Arial Black", sans-serif`
       : `${o.weight} ${size}px "Nunito", system-ui, sans-serif`;
     c.textAlign = o.align; c.textBaseline = "middle"; c.lineJoin = "round";
     if (o.shadow) { c.lineWidth = o.stroke * 2; c.strokeStyle = COLORS.ink; c.fillStyle = COLORS.ink; c.strokeText(text, x + o.shadow, y + o.shadow); c.fillText(text, x + o.shadow, y + o.shadow); }
@@ -995,7 +995,7 @@
 
   function fitSize(c, text, maxW, size, family) {
     let s = size;
-    do { c.font = family === "display" ? `${s}px "Lilita One", "Arial Black", sans-serif` : `900 ${s}px "Nunito", system-ui, sans-serif`; s -= 4; }
+    do { c.font = family === "display" ? `700 ${s}px "Fredoka", "Arial Black", sans-serif` : `900 ${s}px "Nunito", system-ui, sans-serif`; s -= 4; }
     while (c.measureText(text).width > maxW && s > 20);
     return s + 4;
   }
@@ -1152,7 +1152,7 @@
       await Promise.race([
         Promise.all([
           logoReady,
-          document.fonts ? document.fonts.load('150px "Lilita One"') : null,
+          document.fonts ? document.fonts.load('700 150px "Fredoka"') : null,
           document.fonts ? document.fonts.load('900 50px "Nunito"') : null,
         ]),
         new Promise((r) => setTimeout(r, 2500)),     // sem fonte em 2,5s: usa a reserva
