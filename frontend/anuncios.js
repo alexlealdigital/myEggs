@@ -51,6 +51,76 @@
     fetch(url, { cache: "no-store", keepalive: true }).catch(function () {});
   }
 
+  /*
+   * Ramos com fundo ilustrado (galeria gerada uma vez: /anuncios/fundos/<ramo>-<n>.webp,
+   * scripts/gerar_fundos.py). Sem a imagem, o fundo é o degradê do ramo com o emoji.
+   */
+  var RAMOS = [
+    ["pizzaria", "Pizzaria", "🍕", "#FF8A6B", "#FFE3C2"],
+    ["hamburgueria", "Hamburgueria", "🍔", "#FFB347", "#FFE9A8"],
+    ["lanches", "Lanches e pastel", "🌭", "#FFC94D", "#FF8A6B"],
+    ["padaria", "Padaria", "🥐", "#E8B98A", "#FFF0D9"],
+    ["doceria", "Doces e bolos", "🧁", "#FFB3C8", "#C9F2E3"],
+    ["acai", "Açaí e sorvete", "🍨", "#9B7BD8", "#E6DBFF"],
+    ["restaurante", "Restaurante", "🍽️", "#8ED081", "#FFF3D6"],
+    ["cafeteria", "Cafeteria", "☕", "#B98A6B", "#F7E6D4"],
+    ["japones", "Japonês", "🍣", "#FF8C8C", "#FFF1EC"],
+    ["churrasco", "Churrasco e espetinho", "🍖", "#FF9A5A", "#6E6A78"],
+    ["mercado", "Mercado", "🛒", "#7BD389", "#FFE680"],
+    ["hortifruti", "Hortifrúti", "🥦", "#8BD46E", "#FFC27A"],
+    ["acougue", "Açougue", "🥩", "#E86A6A", "#FFEBDD"],
+    ["pet", "Pet shop", "🐾", "#4FC6C0", "#FFE08A"],
+    ["farmacia", "Farmácia", "🩹", "#7ED9B5", "#F2FFF9"],
+    ["oficina", "Oficina", "🔧", "#6FA3D9", "#FFB36B"],
+    ["lavajato", "Lava-jato", "🚗", "#7CC8F2", "#C9F5F0"],
+    ["salao", "Salão e manicure", "💇", "#C9A8F0", "#F5D3C4"],
+    ["barbearia", "Barbearia", "💈", "#5B6FB8", "#F08080"],
+    ["academia", "Academia", "🏋️", "#FF9548", "#5E5A6B"],
+    ["moda", "Roupas e calçados", "👕", "#FF8E9E", "#4D5B8C"],
+    ["otica", "Ótica", "👓", "#8FB8F0", "#F5DFA0"],
+    ["celular", "Celular e assistência", "📱", "#5C8DF5", "#B48CF5"],
+    ["papelaria", "Papelaria", "✏️", "#FF6B6B", "#5BC0F5"],
+    ["construcao", "Material de construção", "🧱", "#FFD34D", "#D9714E"],
+    ["floricultura", "Floricultura", "💐", "#F7A8C0", "#9AD69A"],
+    ["presentes", "Presentes e variedades", "🎁", "#5C7CF0", "#FFA65C"],
+    ["outro", "Outro tipo de negócio", "⭐", "#FFD166", "#9CC9F5"],
+  ];
+  var VARIACOES = 2;
+  var FUNDO_VALIDO = /^([a-z]{3,20})-([1-9])$/;
+
+  function ramoDe(fundo) {
+    var m = FUNDO_VALIDO.exec(String(fundo || ""));
+    if (!m) return null;
+    for (var i = 0; i < RAMOS.length; i++) if (RAMOS[i][0] === m[1]) return RAMOS[i];
+    return null;
+  }
+
+  /** A arte do topo do cartão: a ilustração do ramo (ou o degradê com o emoji). */
+  function arte(fundo, logoUrl, nome) {
+    var r = ramoDe(fundo);
+    if (!r) return null;
+    var n = Number(FUNDO_VALIDO.exec(fundo)[2]);
+    var box = el("span", "ad-arte");
+    box.style.background = "linear-gradient(" + (n % 2 ? "135deg, " : "45deg, ") + r[3] + ", " + r[4] + ")";
+    box.appendChild(el("span", "ad-emoji", r[2]));
+    var img = el("img", "ad-fundo");
+    img.alt = "";
+    img.decoding = "async";
+    img.onerror = function () { img.remove(); };
+    img.src = "/anuncios/fundos/" + fundo + ".webp";
+    box.appendChild(img);
+    if (logoUrl) {
+      var lg = el("img", "ad-logo");
+      lg.src = logoUrl;
+      lg.alt = nome || "";
+      lg.width = 64; lg.height = 64;
+      lg.decoding = "async";
+      lg.onerror = function () { lg.remove(); };
+      box.appendChild(lg);
+    }
+    return box;
+  }
+
   function cartaoAnuncio(a, cidade) {
     var card = el("a", "ad-card");
     card.href = S.base + "/clique?id=" + encodeURIComponent(a.id);
@@ -59,6 +129,19 @@
 
     var topo = el("span", "ad-tag", a.local && cidade ? "Anúncio · perto de você" : "Anúncio");
     if (a.bairro) topo.textContent += " · " + a.bairro;
+
+    var art = arte(a.fundo, a.imagem_url, a.anunciante);
+    if (art) {
+      card.classList.add("ad-card--arte");
+      art.appendChild(topo);
+      card.appendChild(art);
+      var t = el("span", "ad-txt");
+      t.appendChild(el("span", "ad-nome", a.anunciante));
+      t.appendChild(el("span", "ad-titulo", a.titulo));
+      if (a.texto) t.appendChild(el("span", "ad-texto", a.texto));
+      card.appendChild(t);
+      return fimDoCartao(card, a);
+    }
     card.appendChild(topo);
 
     var corpo = el("span", "ad-body");
@@ -78,7 +161,10 @@
     if (a.texto) txt.appendChild(el("span", "ad-texto", a.texto));
     corpo.appendChild(txt);
     card.appendChild(corpo);
+    return fimDoCartao(card, a);
+  }
 
+  function fimDoCartao(card, a) {
     if (a.cupom) {
       var cupom = el("span", "ad-cupom");
       cupom.appendChild(el("small", "", "Cupom"));
@@ -115,6 +201,9 @@
 
   window.BrooAnuncios = {
     previa: previa,
+    RAMOS: RAMOS.map(function (r) { return { id: r[0], nome: r[1], emoji: r[2] }; }),
+    VARIACOES: VARIACOES,
+    arte: arte,
 
     configurar: function (o) {
       o = o || {};

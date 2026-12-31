@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FDE7D6">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Meu painel · Anúncio no myEggs</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/icons/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body { overflow: auto; }
+    .pagina { width: 100%; max-width: 480px; min-height: 100%; padding: calc(var(--safe-top) + 18px) 16px calc(var(--safe-bottom) + 84px); background: var(--sky); }
+    .pagina .panel { max-width: none; animation: none; text-align: left; padding: 20px 18px; }
+    h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.1; }
+    h2 { margin: 22px 0 8px; font-family: var(--font-display); font-weight: 600; font-size: 20px; }
+    .sub { margin: 4px 0 12px; font-size: 14px; color: #5A5370; }
+    .chip { display: inline-block; padding: 5px 12px; font-size: 13px; font-weight: 900; border-radius: 999px; }
+    .chip.aprovado { color: #12643B; background: #D7F5E4; }
+    .chip.pendente { color: #8A5A00; background: #FFF1C9; }
+    .chip.recusado, .chip.pausado { color: #9B1C22; background: #FFE1E2; }
+    .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .numero { padding: 12px 8px; text-align: center; background: #fff; border-radius: 18px; box-shadow: 0 6px 14px -8px rgba(91, 58, 40, .35); }
+    .numero strong { display: block; font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.1; }
+    .numero span { font-size: 12px; color: #5A5370; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid rgba(43, 37, 64, .08); }
+    th:first-child, td:first-child { text-align: left; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #5A5370; }
+    td { font-variant-numeric: tabular-nums; }
+    .vazio { font-size: 14px; color: #5A5370; }
+    .aviso { margin-top: 18px; font-size: 13px; color: var(--stage); line-height: 1.45; }
+    #erro { font-size: 16px; }
+    .voltar { display: inline-block; margin-top: 16px; color: var(--ink); font-size: 15px; }
+  </style>
+</head>
+<body>
+  <main class="pagina">
+    <section class="panel">
+      <div id="carregando">Carregando o seu painel…</div>
+      <p id="erro" hidden></p>
+      <div id="conteudo" hidden>
+        <h1 id="nome"></h1>
+        <p class="sub" id="local"></p>
+        <span class="chip" id="status"></span>
+
+        <div class="numeros">
+          <div class="numero"><strong id="n-exib">0</strong><span>exibições</span></div>
+          <div class="numero"><strong id="n-cliq">0</strong><span>cliques</span></div>
+          <div class="numero"><strong id="n-taxa">0%</strong><span>cliques por exibição</span></div>
+        </div>
+
+        <h2>O seu anúncio</h2>
+        <div id="previa" class="ad-slot"></div>
+
+        <h2>Últimos dias</h2>
+        <div id="dias"></div>
+
+        <h2>Por cidade</h2>
+        <div id="cidades"></div>
+
+        <p class="aviso">Os números são atualizados a cada exibição. A cidade de quem joga é aproximada, calculada pela conexão de internet. Este link é só seu: não compartilhe.</p>
+      </div>
+      <a class="voltar" href="/anuncie/">Anuncie no myEggs</a>
+    </section>
+  </main>
+
+  <script src="/anuncios.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var $ = function (s) { return document.querySelector(s); };
+      var fmt = function (n) { return Number(n || 0).toLocaleString("pt-BR"); };
+      var STATUS = {
+        pendente: "Em análise",
+        aprovado: "No ar",
+        pausado: "Pausado",
+        recusado: "Recusado"
+      };
+      var sem = function (s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); };
+      var nomes = {};
+      function titulo(s) {
+        if (nomes[s]) return nomes[s];
+        return String(s || "").replace(/(^|\s)\S/g, function (l) { return l.toUpperCase(); });
+      }
+      function erro(msg) {
+        $("#carregando").hidden = true;
+        $("#erro").textContent = msg;
+        $("#erro").hidden = false;
+      }
+      function tabela(linhas, primeira, rotulo) {
+        if (!linhas.length) {
+          var p = document.createElement("p");
+          p.className = "vazio";
+          p.textContent = "Ainda sem exibições.";
+          return p;
+        }
+        var t = document.createElement("table");
+        var cab = t.createTHead().insertRow();
+        [primeira, "Exibições", "Cliques"].forEach(function (h) {
+          var th = document.createElement("th"); th.textContent = h; cab.appendChild(th);
+        });
+        var corpo = t.createTBody();
+        linhas.forEach(function (l) {
+          var tr = corpo.insertRow();
+          [rotulo(l), fmt(l.exibicoes), fmt(l.cliques)].forEach(function (v) { tr.insertCell().textContent = v; });
+        });
+        return t;
+      }
+
+      var t = new URLSearchParams(location.search).get("t") || "";
+      if (!/^[0-9a-f-]{36}$/i.test(t)) { erro("Este link de painel não está completo. Confira o link que você recebeu no cadastro."); return; }
+
+      fetch("/ads/painel?t=" + encodeURIComponent(t), { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok) throw new Error(j && j.erro ? j.erro : "Não consegui abrir o painel.");
+          var a = j.anuncio || {};
+          if (a.cidade) nomes[sem(a.cidade)] = a.cidade;
+          $("#nome").textContent = a.anunciante || "Seu anúncio";
+          var cidades = Number(a.n_cidades || 1);
+          $("#local").textContent = (a.cidade || "") + (a.uf ? " (" + a.uf + ")" : "") +
+            (cidades > 1 ? " e mais " + (cidades - 1) + (cidades - 1 === 1 ? " cidade vizinha" : " cidades vizinhas") : "");
+          var st = a.ativo === false ? "pausado" : (a.status || "pendente");
+          $("#status").textContent = STATUS[st] || st;
+          $("#status").className = "chip " + st;
+
+          var ex = Number((j.total || {}).exibicoes || 0), cl = Number((j.total || {}).cliques || 0);
+          $("#n-exib").textContent = fmt(ex);
+          $("#n-cliq").textContent = fmt(cl);
+          $("#n-taxa").textContent = ex ? (cl / ex * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "0%";
+
+          if (window.BrooAnuncios && window.BrooAnuncios.previa) {
+            $("#previa").appendChild(window.BrooAnuncios.previa({
+              anunciante: a.anunciante, titulo: a.titulo, texto: a.texto, cupom: a.cupom,
+              imagem_url: a.imagem_url, fundo: a.fundo, bairro: a.bairro, whatsapp: true
+            }, a.cidade));
+          }
+          $("#dias").appendChild(tabela(j.dias || [], "Dia", function (l) {
+            var p = String(l.dia).split("-"); return p.length === 3 ? p[2] + "/" + p[1] : l.dia;
+          }));
+          $("#cidades").appendChild(tabela(j.cidades || [], "Cidade", function (l) {
+            return l.cidade ? titulo(l.cidade) : "Não identificada";
+          }));
+          $("#carregando").hidden = true;
+          $("#conteudo").hidden = false;
+        })
+        .catch(function (e) { erro(e.message || "Não consegui abrir o painel agora."); });
+    })();
+  </script>
+</body>
+</html>

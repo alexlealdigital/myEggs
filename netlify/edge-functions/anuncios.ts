@@ -12,6 +12,7 @@
 //   /ads/numeros?jogo=myeggs           partidas dos últimos 7 dias (cidade, estado, Brasil)
 //   /ads/cep?cep=72800000              cidade, estado e bairro do CEP + cidades vizinhas
 //   POST /ads/cadastro                 cadastro do lojista (entra como pendente)
+//   /ads/painel?t=TOKEN                números do anúncio para o painel do anunciante
 //
 // Cidades vizinhas: no DF e no Entorno, a RIDE-DF (lista abaixo); no resto
 // do Brasil, a "região geográfica imediata" do IBGE da cidade do CEP.
@@ -251,6 +252,8 @@ export default async (req: Request, context: { geo?: Geo }) => {
       const zap = String(b.whatsapp || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
       const cep = String(b.cep || "").replace(/\D/g, "");
       const jogo = JOGO_VALIDO.test(String(b.jogo || "")) ? String(b.jogo) : "myeggs";
+      // arte da galeria (frontend/anuncios.js, RAMOS): "pizzaria-1"
+      const fundo = /^[a-z]{3,20}-[1-9]$/.test(String(b.fundo || "")) ? String(b.fundo) : null;
       const erros: string[] = [];
       if (!anunciante) erros.push("o nome da loja");
       if (!titulo) erros.push("a oferta");
@@ -283,8 +286,24 @@ export default async (req: Request, context: { geo?: Geo }) => {
         p_cidade: local.cidade,
         p_cidades: cidades,
         p_imagem_url: imagem,
-      })) as { id: string } | null;
-      return json({ ok: true, id: r?.id ?? null, cidade: local.cidade, uf: local.uf, cidades: cidades.length });
+        p_fundo: fundo,
+      })) as { id: string; painel?: string } | null;
+      return json({
+        ok: true,
+        id: r?.id ?? null,
+        painel: r?.painel ? `/anuncie/painel/?t=${r.painel}` : null,
+        cidade: local.cidade,
+        uf: local.uf,
+        cidades: cidades.length,
+      });
+    }
+
+    if (rota === "painel") {
+      const t = url.searchParams.get("t") || "";
+      if (!ID_VALIDO.test(t)) return json({ ok: false, erro: "Link de painel inválido." }, 400);
+      const p = await rpc("ads_painel", { p_token: t });
+      if (!p) return json({ ok: false, erro: "Não achei esse anúncio." }, 404);
+      return json({ ok: true, ...(p as Record<string, unknown>) });
     }
 
     if (rota === "numeros") {
@@ -299,6 +318,7 @@ export default async (req: Request, context: { geo?: Geo }) => {
     console.error("anuncios:", (e as Error).message);
     if (rota === "cadastro") return json({ ok: false, erro: "Não consegui salvar agora. Tente de novo em instantes." }, 503);
     if (rota === "cep") return json({ ok: false, erro: "Não consegui consultar o CEP agora." }, 503);
+    if (rota === "painel") return json({ ok: false, erro: "Não consegui abrir o painel agora." }, 503);
     if (rota === "clique") return Response.redirect(new URL("/", url).toString(), 302);
     return json({ ok: false, cidade: onde.cidade || null, uf: onde.uf || null, anuncio: null }, 200);
   }

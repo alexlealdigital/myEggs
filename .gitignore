@@ -21,3 +21,6 @@ desktop.ini
 .subir.processando
 subir-status.json
 subir.log
+
+# material de trabalho (artes brutas, rascunhos): nunca vai para o Git
+privado/

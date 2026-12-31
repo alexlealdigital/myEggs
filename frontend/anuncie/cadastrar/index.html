@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FDE7D6">
   <title>Cadastrar anúncio · myEggs</title>
-  <meta name="description" content="Cadastre a oferta da sua loja para aparecer no fim das partidas do myEggs na sua cidade.">
+  <meta name="description" content="Cadastre a oferta da sua loja para aparecer nas partidas do myEggs na sua cidade.">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" sizes="64x64" href="/assets/icons/favicon-64.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
       width: 100%;
       max-width: 480px;
       min-height: 100%;
-      padding: calc(var(--safe-top) + 18px) 16px calc(var(--safe-bottom) + 28px);
+      padding: calc(var(--safe-top) + 18px) 16px calc(var(--safe-bottom) + 84px);
       background: var(--sky);
     }
     .pagina .panel { max-width: none; animation: none; text-align: left; padding: 20px 18px 18px; }
@@ -90,18 +90,100 @@
     .voltar { display: inline-block; margin-top: 14px; color: var(--ink); font-size: 15px; }
     button.btn { margin-top: 8px; }
     a.btn { text-decoration: none; margin-top: 8px; }
-    #previa .ad-card { animation: none; }
+    #previa .ad-card, #tela-cheia .ad-card { animation: none; }
+    .previa-fixa {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      margin: 0 -18px 16px;
+      padding: calc(var(--safe-top) + 8px) 18px 10px;
+      background: rgba(255, 250, 243, .95);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #EFE4D6;
+    }
+    .previa-fixa { display: flex; align-items: center; gap: 12px; }
+    .previa-lado { flex: 1; min-width: 0; }
+    .previa-lado .previa-titulo { margin: 0 0 6px; line-height: 1.3; }
+    .previa-lado p { margin: 0 0 10px; font-size: 13px; line-height: 1.35; color: #5A5370; }
+    .previa-lado button { width: 100%; margin: 0; padding: 9px 8px 8px; font-size: 14px; }
+    #previa { flex: 0 0 auto; width: 58%; margin: 0; zoom: .62; cursor: zoom-in; }
+    #previa .ad-card { pointer-events: none; }
+    .ramo-sel {
+      width: 100%;
+      padding: 11px 12px;
+      font: 800 16px var(--font-body);
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid #EADFD2;
+      border-radius: 14px;
+    }
+    .artes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .artes[hidden], #artes-rotulo[hidden] { display: none; }
+    .artes button {
+      position: relative;
+      padding: 0;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 3px solid transparent;
+      border-radius: 16px;
+      background: #eee;
+      cursor: pointer;
+      box-shadow: 0 6px 12px -8px rgba(91, 58, 40, .45);
+    }
+    .artes button .ad-arte { position: absolute; inset: 0; border-radius: 0; }
+    .artes button .ad-emoji { font-size: 40px; }
+    .artes button[aria-pressed="true"] { border-color: var(--stage); box-shadow: 0 0 0 3px #E2D9FF; }
+    .tela-cheia {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: calc(var(--safe-top) + 16px) 16px calc(var(--safe-bottom) + 16px);
+      background: linear-gradient(180deg, #CDEBF5 0%, #FDE7D6 100%);
+      overflow-y: auto;
+    }
+    .tela-cheia[hidden] { display: none; }
+    .tela-cheia .panel { width: 100%; max-width: 420px; }
+    .painel-link { margin: 6px 0 14px; padding: 14px; background: #F3EEFF; border-radius: 18px; }
+    .painel-link p { margin: 0 0 6px; font-size: 15px; }
+    .painel-link[hidden] { display: none; }
+    #feito a.btn { display: flex; align-items: center; justify-content: center; text-align: center; }
   </style>
 </head>
 <body>
   <main class="pagina">
     <section class="panel" id="formulario">
       <h1>Cadastre o seu anúncio</h1>
-      <p class="intro">Ele aparece no fim das partidas do myEggs para quem joga na sua cidade. Leva uns 3 minutos.</p>
+      <p class="intro">Ele aparece nas partidas do myEggs para quem joga na sua cidade. Leva 2 minutos.</p>
 
       <form id="form" novalidate>
+        <div class="previa-fixa">
+          <div id="previa" class="ad-slot" role="button" tabindex="0" aria-label="Ver a prévia em tela cheia"></div>
+          <div class="previa-lado">
+            <p class="previa-titulo">Prévia do seu anúncio</p>
+            <p>Muda enquanto você preenche.</p>
+            <button class="btn btn-secondary" type="button" id="ver-cheia">Ver como no jogo</button>
+          </div>
+        </div>
+
         <fieldset>
-          <legend>1. A loja</legend>
+          <legend>1. O tipo de negócio</legend>
+          <label class="campo">
+            <span>Qual é o ramo da loja?</span>
+            <select class="ramo-sel" name="ramo" id="ramo" required>
+              <option value="">Escolha o ramo</option>
+            </select>
+          </label>
+          <div class="campo">
+            <span id="artes-rotulo" hidden>Escolha a arte do anúncio</span>
+            <div class="artes" id="artes" hidden></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. A loja</legend>
           <label class="campo">
             <span>Nome da loja</span>
             <input type="text" name="anunciante" maxlength="40" required autocomplete="organization" placeholder="Ex.: Padaria do Bairro">
@@ -119,24 +201,8 @@
               <button type="button" data-viz="nenhuma">Desmarcar todas</button>
             </div>
           </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>2. A oferta</legend>
-          <label class="campo">
-            <span>Oferta <small>(até 48 letras)</small></span>
-            <input type="text" name="titulo" maxlength="48" required placeholder="Ex.: 10% no café da manhã">
-          </label>
-          <label class="campo">
-            <span>Detalhe <small>(opcional, até 100 letras)</small></span>
-            <input type="text" name="texto" maxlength="100" placeholder="Ex.: Mostre o cupom no caixa até domingo.">
-          </label>
-          <label class="campo">
-            <span>Cupom <small>(opcional)</small></span>
-            <input type="text" name="cupom" maxlength="20" autocapitalize="characters" placeholder="Ex.: OVO10">
-          </label>
           <div class="campo">
-            <span>Logo <small>(opcional)</small></span>
+            <span>Logo <small>(opcional; aparece no canto da arte)</small></span>
             <div class="logo-linha">
               <img id="logo-img" alt="Logo escolhido" hidden>
               <label class="btn btn-secondary" for="logo">Escolher imagem</label>
@@ -146,7 +212,23 @@
         </fieldset>
 
         <fieldset>
-          <legend>3. Contato</legend>
+          <legend>3. A oferta</legend>
+          <label class="campo">
+            <span>Oferta <small>(até 48 letras)</small></span>
+            <input type="text" name="titulo" maxlength="48" required placeholder="Ex.: 10% no café da manhã">
+          </label>
+          <label class="campo">
+            <span>Detalhe <small>(opcional, até 100 letras)</small></span>
+            <input type="text" name="texto" maxlength="100" placeholder="Ex.: Mostre o cupom no caixa até domingo.">
+          </label>
+          <label class="campo">
+            <span>Cupom de desconto <small>(opcional)</small></span>
+            <input type="text" name="cupom" maxlength="20" autocapitalize="characters" placeholder="Ex.: OVO10">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>4. Contato</legend>
           <label class="campo">
             <span>WhatsApp da loja <small>(o botão do anúncio abre esta conversa)</small></span>
             <input type="tel" name="whatsapp" inputmode="tel" maxlength="16" required autocomplete="tel" placeholder="(61) 99999-9999">
@@ -157,9 +239,6 @@
           </label>
           <label class="armadilha" aria-hidden="true">Site <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
         </fieldset>
-
-        <p class="previa-titulo">Assim vai aparecer no jogo</p>
-        <div id="previa" class="ad-slot"></div>
 
         <fieldset>
           <label class="regras">
@@ -188,9 +267,22 @@
     <section class="panel feito" id="feito" hidden>
       <h1>Recebemos!</h1>
       <p id="feito-texto">Seu anúncio está em análise. Assim que for aprovado, ele começa a aparecer no jogo e a gente avisa no seu WhatsApp.</p>
-      <a class="btn" href="/">Jogar myEggs</a>
+      <div class="painel-link" id="painel-bloco" hidden>
+        <p><strong>Seu painel</strong><br>Guarde este link: é por ele que você acompanha as exibições e os cliques do anúncio.</p>
+        <a class="btn" id="painel-abrir" href="#">Abrir meu painel</a>
+        <button class="btn btn-secondary" type="button" id="painel-copiar">Copiar link do painel</button>
+      </div>
+      <a class="btn btn-secondary" href="/">Jogar myEggs</a>
     </section>
   </main>
+
+  <div class="tela-cheia" id="tela-cheia" role="dialog" aria-label="Prévia em tela cheia" hidden>
+    <div class="panel panel-intervalo">
+      <p class="intervalo-topo">Intervalo</p>
+      <div id="previa-cheia"></div>
+      <button class="btn btn-pular" type="button" id="fechar-cheia">Fechar a prévia</button>
+    </div>
+  </div>
 
   <script src="/config.js"></script>
   <script src="/anuncios.js"></script>
@@ -204,23 +296,83 @@
       var campo = function (n) { return form.elements[n]; };
       var local = null;      // { cep, uf, cidade, bairro, regiao, vizinhas }
       var logo = "";         // data URL já reduzido
+      var fundo = "";        // "pizzaria-1"
+      var BA = window.BrooAnuncios || {};
 
-      // ---------- prévia do cartão
-      function desenharPrevia() {
-        var alvo = $("#previa");
-        alvo.innerHTML = "";
-        if (!window.BrooAnuncios || !window.BrooAnuncios.previa) return;
-        alvo.appendChild(window.BrooAnuncios.previa({
+      // ---------- prévia do cartão (a mesma do jogo)
+      function dadosPrevia() {
+        return {
           anunciante: campo("anunciante").value.trim() || "Nome da loja",
           titulo: campo("titulo").value.trim() || "Sua oferta aqui",
           texto: campo("texto").value.trim(),
           cupom: campo("cupom").value.trim().toUpperCase(),
           imagem_url: logo || null,
+          fundo: fundo || "outro-1",
           bairro: local && local.bairro ? local.bairro : "",
           whatsapp: true
-        }, local ? local.cidade : ""));
+        };
       }
+      function desenharPrevia() {
+        if (!BA.previa) return;
+        var alvo = $("#previa");
+        alvo.innerHTML = "";
+        alvo.appendChild(BA.previa(dadosPrevia(), local ? local.cidade : ""));
+        if (!$("#tela-cheia").hidden) desenharCheia();
+      }
+      function desenharCheia() {
+        var alvo = $("#previa-cheia");
+        alvo.innerHTML = "";
+        alvo.appendChild(BA.previa(dadosPrevia(), local ? local.cidade : ""));
+      }
+      function abrirCheia() {
+        desenharCheia();
+        $("#tela-cheia").hidden = false;
+        $("#fechar-cheia").focus();
+      }
+      $("#ver-cheia").addEventListener("click", abrirCheia);
+      $("#previa").addEventListener("click", abrirCheia);
+      $("#previa").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirCheia(); } });
+      $("#fechar-cheia").addEventListener("click", function () { $("#tela-cheia").hidden = true; $("#ver-cheia").focus(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("#tela-cheia").hidden = true; });
       form.addEventListener("input", desenharPrevia);
+
+      // ---------- ramo e arte
+      (BA.RAMOS || []).forEach(function (r) {
+        var o = document.createElement("option");
+        o.value = r.id;
+        o.textContent = r.emoji + "  " + r.nome;
+        $("#ramo").appendChild(o);
+      });
+      function pintarArtes() {
+        var ramo = $("#ramo").value;
+        var box = $("#artes");
+        box.innerHTML = "";
+        box.hidden = !ramo;
+        $("#artes-rotulo").hidden = !ramo;
+        if (!ramo) { fundo = ""; desenharPrevia(); return; }
+        for (var n = 1; n <= (BA.VARIACOES || 2); n++) {
+          (function (id, n) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.setAttribute("aria-label", "Arte " + n);
+            b.setAttribute("aria-pressed", id === fundo ? "true" : "false");
+            var a = BA.arte(id, null, "");
+            if (a) b.appendChild(a);
+            b.addEventListener("click", function () {
+              fundo = id;
+              box.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+              desenharPrevia();
+            });
+            box.appendChild(b);
+          })(ramo + "-" + n, n);
+        }
+        if (fundo.indexOf(ramo + "-") !== 0) {
+          fundo = ramo + "-1";
+          box.firstChild.setAttribute("aria-pressed", "true");
+        }
+        desenharPrevia();
+      }
+      $("#ramo").addEventListener("change", pintarArtes);
 
       // ---------- CEP -> cidade + vizinhas
       var cepPedido = "";
@@ -324,6 +476,7 @@
         ev.preventDefault();
         var zap = campo("whatsapp").value.replace(/\D/g, "");
         var falta = [];
+        if (!fundo) falta.push("o ramo da loja");
         if (!campo("anunciante").value.trim()) falta.push("o nome da loja");
         if (!local) falta.push("um CEP válido");
         if (!campo("titulo").value.trim()) falta.push("a oferta");
@@ -350,6 +503,7 @@
             cep: local.cep,
             vizinhas: vizinhas,
             logo: logo || null,
+            fundo: fundo,
             regras: true,
             site: campo("site").value
           })
@@ -361,6 +515,17 @@
             $("#feito-texto").textContent = "Seu anúncio está em análise. Assim que for aprovado, ele começa a aparecer no jogo para quem joga em " +
               (j.cidade || "sua cidade") + (n > 1 ? " e em mais " + (n - 1) + (n - 1 === 1 ? " cidade vizinha" : " cidades vizinhas") : "") +
               ". A gente avisa no seu WhatsApp.";
+            if (j.painel) {
+              var link = location.origin + j.painel;
+              $("#painel-abrir").href = j.painel;
+              $("#painel-copiar").onclick = function () {
+                var b = this;
+                (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject())
+                  .then(function () { b.textContent = "Link copiado"; })
+                  .catch(function () { window.prompt("Copie o link do seu painel:", link); });
+              };
+              $("#painel-bloco").hidden = false;
+            }
             $("#formulario").hidden = true;
             $("#feito").hidden = false;
             window.scrollTo(0, 0);
