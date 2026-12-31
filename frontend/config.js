@@ -25,8 +25,8 @@
       anuncie: "/anuncie/",
       whatsapp: "",
       preco: "7 dias grátis. Depois, R$ 29,90 por mês ou R$ 299 por ano no Pix, só se quiser continuar. Sem cobrança automática.",
-      planoMensal: 0,
-      planoAnual: 0
+      planoMensal: 9124,
+      planoAnual: 9125
     },
 
     // Sprites. Se um arquivo não existir, o jogo desenha a versão vetorial.
