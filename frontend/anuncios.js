@@ -121,57 +121,113 @@
     return box;
   }
 
-  function cartaoAnuncio(a, cidade) {
-    var card = el("a", "ad-card");
-    card.href = S.base + "/clique?id=" + encodeURIComponent(a.id);
-    card.target = "_blank";
-    card.rel = "noopener sponsored"; // "sponsored" é a marcação de link pago para buscadores
+  /** Para onde o botão leva, e o texto dele. */
+  var DESTINOS = {
+    whatsapp: "Chamar no WhatsApp",
+    instagram: "Ver no Instagram",
+    facebook: "Ver no Facebook",
+    site: "Visitar o site",
+    mapa: "Como chegar"
+  };
+  function destinoDe(a) {
+    if (DESTINOS[a.destino]) return a.destino;
+    return a.whatsapp === false ? "site" : "whatsapp";
+  }
 
+  /** "Norte (Águas Claras)" -> "Águas Claras": o nome que as pessoas usam. */
+  function bairroCurto(b) {
+    var m = /\(([^)]+)\)\s*$/.exec(String(b || ""));
+    return (m ? m[1] : String(b || "")).trim();
+  }
+
+  /**
+   * Endereço curto, como as pessoas falam: "Brasília, Águas Claras" ou
+   * "Rosário do Sul, Avenida Brasil". Toca e abre o Google Maps; ao lado,
+   * o botão pequeno "Como chegar" (mesmo destino).
+   */
+  function enderecoCurto(a) {
+    var lugar = a.endereco ? String(a.endereco).trim() : bairroCurto(a.bairro);
+    var cidade = String(a.cidade || "").trim();
+    if (!cidade && !lugar) return "";
+    if (!lugar || lugar.toLowerCase() === cidade.toLowerCase()) return cidade;
+    return cidade ? cidade + ", " + lugar : lugar;
+  }
+  function linhaMapa(a) {
+    var curto = enderecoCurto(a);
+    if (!curto) return null;
+    var q = [a.endereco, bairroCurto(a.bairro), [a.cidade, a.uf].filter(Boolean).join(" - ")]
+      .filter(Boolean).join(", ");
+    var l = el("a", "ad-local");
+    l.href = S.base + "/clique?id=" + encodeURIComponent(a.id) + "&ir=mapa&q=" + encodeURIComponent(q);
+    l.target = "_blank";
+    l.rel = "noopener sponsored";
+    l.setAttribute("aria-label", "Ver no mapa: " + curto);
+    var t = el("span", "ad-end");
+    t.appendChild(el("span", "ad-pin", "📍"));
+    t.appendChild(el("span", "ad-end-txt", curto));
+    l.appendChild(t);
+    l.appendChild(el("span", "ad-chegar", "Como chegar"));
+    return l;
+  }
+
+  function linkPrincipal(a, cls) {
+    var l = el("a", "ad-alvo" + (cls ? " " + cls : ""));
+    l.href = S.base + "/clique?id=" + encodeURIComponent(a.id);
+    l.target = "_blank";
+    l.rel = "noopener sponsored"; // "sponsored" é a marcação de link pago para buscadores
+    return l;
+  }
+
+  function cartaoAnuncio(a, cidade) {
+    // o cartão tem dois toques: o anúncio (vai ao destino escolhido) e o endereço (vai ao mapa)
+    var card = el("div", "ad-card");
     var topo = el("span", "ad-tag", a.local && cidade ? "Anúncio · perto de você" : "Anúncio");
-    if (a.bairro) topo.textContent += " · " + a.bairro;
+    var cima = linkPrincipal(a, "ad-alvo--topo");
 
     var art = arte(a.fundo, a.imagem_url, a.anunciante);
+    var t = el("span", "ad-txt");
+    t.appendChild(el("span", "ad-loja", a.anunciante));
+    t.appendChild(el("span", "ad-oferta", a.titulo));
+    if (a.texto) t.appendChild(el("span", "ad-texto", a.texto));
+
     if (art) {
       card.classList.add("ad-card--arte");
       art.appendChild(topo);
-      card.appendChild(art);
-      var t = el("span", "ad-txt");
-      t.appendChild(el("span", "ad-nome", a.anunciante));
-      t.appendChild(el("span", "ad-titulo", a.titulo));
-      if (a.texto) t.appendChild(el("span", "ad-texto", a.texto));
-      card.appendChild(t);
-      return fimDoCartao(card, a);
+      cima.appendChild(art);
+      cima.appendChild(t);
+    } else {
+      cima.appendChild(topo);
+      var corpo = el("span", "ad-body");
+      if (a.imagem_url) {
+        var img = el("img", "ad-img");
+        img.src = a.imagem_url;
+        img.alt = a.anunciante;
+        img.width = 64; img.height = 64;
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.onerror = function () { img.remove(); };
+        corpo.appendChild(img);
+      }
+      corpo.appendChild(t);
+      cima.appendChild(corpo);
     }
-    card.appendChild(topo);
-
-    var corpo = el("span", "ad-body");
-    if (a.imagem_url) {
-      var img = el("img", "ad-img");
-      img.src = a.imagem_url;
-      img.alt = a.anunciante;
-      img.width = 64; img.height = 64;
-      img.loading = "lazy";
-      img.decoding = "async";
-      img.onerror = function () { img.remove(); };
-      corpo.appendChild(img);
-    }
-    var txt = el("span", "ad-txt");
-    txt.appendChild(el("span", "ad-nome", a.anunciante));
-    txt.appendChild(el("span", "ad-titulo", a.titulo));
-    if (a.texto) txt.appendChild(el("span", "ad-texto", a.texto));
-    corpo.appendChild(txt);
-    card.appendChild(corpo);
+    card.appendChild(cima);
+    var mapa = linhaMapa(a);
+    if (mapa) card.appendChild(mapa);
     return fimDoCartao(card, a);
   }
 
   function fimDoCartao(card, a) {
+    var baixo = linkPrincipal(a, "ad-alvo--baixo");
     if (a.cupom) {
       var cupom = el("span", "ad-cupom");
       cupom.appendChild(el("small", "", "Cupom"));
       cupom.appendChild(el("strong", "", a.cupom));
-      card.appendChild(cupom);
+      baixo.appendChild(cupom);
     }
-    card.appendChild(el("span", "ad-botao", a.whatsapp ? "Chamar no WhatsApp" : "Ver a oferta"));
+    var d = destinoDe(a);
+    baixo.appendChild(el("span", "ad-botao ad-botao--" + d, DESTINOS[d]));
+    card.appendChild(baixo);
     return card;
   }
 
@@ -193,14 +249,14 @@
   /** Prévia do cartão (página de cadastro): não conta nada e o clique não sai da página. */
   function previa(a, cidade) {
     var card = cartaoAnuncio(Object.assign({ id: "previa", local: true }, a), cidade || "sua cidade");
-    card.removeAttribute("href");
-    card.removeAttribute("target");
+    card.querySelectorAll("a").forEach(function (l) { l.removeAttribute("href"); l.removeAttribute("target"); });
     card.setAttribute("aria-label", "Prévia do anúncio");
     return card;
   }
 
   window.BrooAnuncios = {
     previa: previa,
+    DESTINOS: DESTINOS,
     RAMOS: RAMOS.map(function (r) { return { id: r[0], nome: r[1], emoji: r[2] }; }),
     VARIACOES: VARIACOES,
     arte: arte,
@@ -235,7 +291,7 @@
       var n = partidaN;
       alvo.innerHTML = "";
       var painel = el("div", "panel panel-intervalo");
-      painel.appendChild(el("p", "intervalo-topo", "Intervalo"));
+      painel.appendChild(el("p", "intervalo-topo", j.anuncio.local && j.cidade ? "Anúncio perto de você" : "Anúncio"));
       painel.appendChild(cartaoAnuncio(j.anuncio, j.cidade || ""));
       var botao = el("button", "btn btn-pular", "Voltar ao jogo em 3");
       botao.type = "button";

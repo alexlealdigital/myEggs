@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FDE7D6">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Nova senha · Anúncio no myEggs</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/icons/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body { overflow: auto; }
+    .pagina { width: 100%; max-width: 480px; min-height: 100%; padding: calc(var(--safe-top) + 18px) 16px calc(var(--safe-bottom) + 84px); background: var(--sky); }
+    .pagina .panel { max-width: none; animation: none; text-align: left; padding: 20px 18px; }
+    [hidden] { display: none !important; }
+    h1 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.1; }
+    .sub { margin: 0 0 16px; font-size: 14px; color: #5A5370; }
+    .campo { display: block; margin: 0 0 14px; }
+    .campo > label { display: block; margin: 0 0 6px; font-weight: 900; font-size: 15px; }
+    .senha-linha { position: relative; }
+    .senha-linha input {
+      width: 100%; padding: 12px 52px 12px 14px; font: 800 16px var(--font-body); color: var(--ink);
+      background: #fff; border: 2px solid #EADFD2; border-radius: 14px;
+    }
+    .senha-linha input:focus { outline: none; border-color: var(--stage); box-shadow: 0 0 0 3px #E2D9FF; }
+    .olho {
+      position: absolute; top: 50%; right: 4px; display: grid; place-items: center;
+      width: 44px; height: 44px; padding: 0; color: #6B5FA8; background: none; border: 0;
+      transform: translateY(-50%); cursor: pointer;
+    }
+    .olho[aria-pressed="true"] { color: var(--ink); }
+    .msg { min-height: 20px; margin: 10px 0 0; font-size: 14px; font-weight: 800; color: #5A5370; }
+    .msg.erro { color: #B5372F; }
+    .voltar { display: inline-block; margin-top: 16px; color: var(--ink); font-size: 15px; }
+  </style>
+</head>
+<body>
+  <main class="pagina">
+    <section class="panel">
+      <h1>Nova senha</h1>
+      <p class="sub">Crie a senha nova para entrar no painel do seu anúncio.</p>
+      <form id="form" novalidate>
+        <div class="campo">
+          <label for="s1">Senha nova <small>(pelo menos 8 caracteres)</small></label>
+          <div class="senha-linha">
+            <input type="password" id="s1" minlength="8" maxlength="72" autocomplete="new-password" required>
+            <button type="button" class="olho" data-olho="s1" aria-label="Mostrar senha" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="s2">Repita a senha</label>
+          <div class="senha-linha">
+            <input type="password" id="s2" minlength="8" maxlength="72" autocomplete="new-password" required>
+            <button type="button" class="olho" data-olho="s2" aria-label="Mostrar senha" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn" type="submit" id="salvar">Salvar e entrar</button>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+      <a class="voltar" href="/anuncie/painel/">Voltar ao painel</a>
+    </section>
+  </main>
+
+  <script src="/vendor/supabase-2.121.0.js"></script>
+  <script src="/anuncie/conta.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var $ = function (s) { return document.querySelector(s); };
+      var BC = window.BrooConta;
+      function msg(t, erro) { $("#msg").textContent = t || ""; $("#msg").classList.toggle("erro", !!erro); }
+      BC.olhos(document);
+
+      // o link do e-mail traz a sessão de recuperação; sem ela, o link venceu ou já foi usado
+      var pronto = false;
+      BC.aoRecuperar(function () { pronto = true; msg(""); });
+      setTimeout(function () {
+        BC.sessao().then(function (s) {
+          if (s) pronto = true;
+          if (!pronto) { msg("Esse link expirou. Peça outro no painel, em \"Esqueci minha senha\".", true); $("#salvar").disabled = true; }
+        });
+      }, 1500);
+
+      $("#form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var a = $("#s1").value, b = $("#s2").value;
+        if (a.length < 8) { msg("Use pelo menos 8 caracteres.", true); return; }
+        if (a !== b) { msg("As duas senhas estão diferentes.", true); return; }
+        var botao = $("#salvar");
+        botao.disabled = true;
+        botao.textContent = "Salvando…";
+        BC.novaSenha(a).then(function (erro) {
+          if (erro) { msg(erro, true); botao.disabled = false; botao.textContent = "Salvar e entrar"; return; }
+          msg("Senha salva. Abrindo o painel…");
+          location.replace("/anuncie/painel/");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

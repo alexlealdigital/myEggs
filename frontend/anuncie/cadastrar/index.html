@@ -145,6 +145,48 @@
       overflow-y: auto;
     }
     .tela-cheia[hidden] { display: none; }
+    .senha-linha { position: relative; }
+    .senha-linha input { width: 100%; padding-right: 52px; }
+    .olho {
+      position: absolute;
+      top: 50%;
+      right: 4px;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      color: #6B5FA8;
+      background: none;
+      border: 0;
+      transform: translateY(-50%);
+      cursor: pointer;
+    }
+    .olho[aria-pressed="true"] { color: var(--ink); }
+    .caps { display: block; margin-top: 4px; font-weight: 800; color: #B5562F; }
+    .caps[hidden] { display: none; }
+    .mais { margin: 0 0 16px; padding: 12px 14px; background: #fff; border: 2px solid #EADFD2; border-radius: 18px; }
+    .mais > summary { font: 600 17px var(--font-display); cursor: pointer; list-style-position: inside; }
+    .mais > summary small { font: 800 13px var(--font-body); color: #6B5FA8; }
+    .mais[open] > summary { margin-bottom: 10px; }
+    .preco { margin: 6px 0 14px; padding: 10px 12px; font-size: 14px; font-weight: 800; line-height: 1.4; background: #EFFBF4; border-radius: 14px; color: #1F6B45; }
+    .destinos { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; border: 0; padding: 0; }
+    .destinos label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      font: 800 14px var(--font-body);
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid #EADFD2;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .destinos input { position: absolute; opacity: 0; pointer-events: none; }
+    .destinos label:has(input:checked) { color: #fff; background: var(--stage); border-color: var(--stage); }
+    .destinos label:has(input:focus-visible) { outline: 3px solid #C9BDFF; outline-offset: 2px; }
+    #destino-campo[hidden] { display: none; }
     .tela-cheia .panel { width: 100%; max-width: 420px; }
     .painel-link { margin: 6px 0 14px; padding: 14px; background: #F3EEFF; border-radius: 18px; }
     .painel-link p { margin: 0 0 6px; font-size: 15px; }
@@ -193,52 +235,73 @@
             <input type="tel" name="cep" inputmode="numeric" maxlength="9" required autocomplete="postal-code" placeholder="00000-000">
           </label>
           <p class="local" id="local" hidden></p>
-          <div id="viz-bloco" hidden>
-            <span class="campo"><span>Aparecer também nas cidades vizinhas <small id="viz-regiao"></small></span></span>
-            <div class="vizinhas" id="vizinhas"></div>
-            <div class="viz-acoes">
-              <button type="button" data-viz="todas">Marcar todas</button>
-              <button type="button" data-viz="nenhuma">Desmarcar todas</button>
-            </div>
-          </div>
+          <label class="campo">
+            <span>Oferta <small>(até 48 letras)</small></span>
+            <input type="text" name="titulo" maxlength="48" required placeholder="Ex.: 10% no café da manhã">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Sua conta</legend>
+          <label class="campo">
+            <span>WhatsApp da loja <small>(para a gente falar com você sobre o anúncio)</small></span>
+            <input type="tel" name="whatsapp" inputmode="tel" maxlength="16" required autocomplete="tel" placeholder="(61) 99999-9999">
+          </label>
+          <label class="campo">
+            <span>E-mail <small>(para entrar no painel)</small></span>
+            <input type="email" name="email" inputmode="email" maxlength="120" required autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="voce@sualoja.com.br">
+          </label>
           <div class="campo">
-            <span>Logo <small>(opcional; aparece no canto da arte)</small></span>
+            <label for="senha">Crie uma senha <small>(pelo menos 8 caracteres)</small></label>
+            <div class="senha-linha">
+              <input type="password" id="senha" name="senha" minlength="8" maxlength="72" required autocomplete="new-password">
+              <button type="button" class="olho" data-olho="senha" aria-label="Mostrar senha" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <small class="caps" id="caps" hidden>Caps Lock ligado</small>
+          </div>
+          <label class="armadilha" aria-hidden="true">Site <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+        </fieldset>
+
+        <details class="mais">
+          <summary>Mais opções <small>(logo, cupom, rua, Instagram ou site)</small></summary>
+          <div class="campo">
+            <span>Logo <small>(aparece no canto da arte)</small></span>
             <div class="logo-linha">
               <img id="logo-img" alt="Logo escolhido" hidden>
               <label class="btn btn-secondary" for="logo">Escolher imagem</label>
               <input type="file" id="logo" accept="image/*">
             </div>
           </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>3. A oferta</legend>
           <label class="campo">
-            <span>Oferta <small>(até 48 letras)</small></span>
-            <input type="text" name="titulo" maxlength="48" required placeholder="Ex.: 10% no café da manhã">
+            <span>Cupom de desconto</span>
+            <input type="text" name="cupom" maxlength="20" autocapitalize="characters" placeholder="Ex.: OVO10">
           </label>
           <label class="campo">
-            <span>Detalhe <small>(opcional, até 100 letras)</small></span>
+            <span>Detalhe da oferta <small>(até 100 letras)</small></span>
             <input type="text" name="texto" maxlength="100" placeholder="Ex.: Mostre o cupom no caixa até domingo.">
           </label>
           <label class="campo">
-            <span>Cupom de desconto <small>(opcional)</small></span>
-            <input type="text" name="cupom" maxlength="20" autocapitalize="characters" placeholder="Ex.: OVO10">
+            <span>Rua ou avenida <small>(aparece no anúncio no lugar do bairro)</small></span>
+            <input type="text" name="endereco" maxlength="60" autocomplete="address-line1" placeholder="Ex.: Avenida Brasil, 120">
           </label>
-        </fieldset>
-
-        <fieldset>
-          <legend>4. Contato</legend>
-          <label class="campo">
-            <span>WhatsApp da loja <small>(o botão do anúncio abre esta conversa)</small></span>
-            <input type="tel" name="whatsapp" inputmode="tel" maxlength="16" required autocomplete="tel" placeholder="(61) 99999-9999">
+          <span class="campo"><span>O botão do anúncio leva para</span></span>
+          <div class="destinos" role="radiogroup" aria-label="Destino do botão">
+            <label><input type="radio" name="destino" value="whatsapp" checked>WhatsApp</label>
+            <label><input type="radio" name="destino" value="instagram">Instagram</label>
+            <label><input type="radio" name="destino" value="facebook">Facebook</label>
+            <label><input type="radio" name="destino" value="site">Site</label>
+          </div>
+          <label class="campo" id="destino-campo" hidden>
+            <span id="destino-rotulo"></span>
+            <input type="text" name="destino_link" id="destino-link" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false">
           </label>
           <label class="campo">
-            <span>Seu nome <small>(só para a gente falar com você; não aparece no jogo)</small></span>
+            <span>Seu nome <small>(não aparece no jogo)</small></span>
             <input type="text" name="responsavel" maxlength="60" autocomplete="name">
           </label>
-          <label class="armadilha" aria-hidden="true">Site <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
-        </fieldset>
+        </details>
 
         <fieldset>
           <label class="regras">
@@ -253,11 +316,12 @@
                 <li>remédios ou promessas de cura e de dinheiro fácil;</li>
                 <li>produtos feitos para crianças.</li>
               </ul>
-              A oferta e o cupom valem como oferta da sua loja ao cliente. O anúncio entra no jogo depois da nossa aprovação.
+              A oferta e o cupom valem como oferta da sua loja ao cliente. O anúncio entra no jogo na hora; conferimos todos e podemos tirar do ar o que não seguir os termos.
             </span>
           </label>
         </fieldset>
 
+        <p class="preco">Entra no jogo na hora, com 7 dias grátis. Depois, R$ 29,90 por mês ou R$ 299 por ano no Pix, só se quiser continuar. Sem cobrança automática.</p>
         <button class="btn" type="submit" id="enviar">Enviar anúncio</button>
         <p id="status" role="status"></p>
       </form>
@@ -265,12 +329,11 @@
     </section>
 
     <section class="panel feito" id="feito" hidden>
-      <h1>Recebemos!</h1>
-      <p id="feito-texto">Seu anúncio está em análise. Assim que for aprovado, ele começa a aparecer no jogo e a gente avisa no seu WhatsApp.</p>
-      <div class="painel-link" id="painel-bloco" hidden>
-        <p><strong>Seu painel</strong><br>Guarde este link: é por ele que você acompanha as exibições e os cliques do anúncio.</p>
-        <a class="btn" id="painel-abrir" href="#">Abrir meu painel</a>
-        <button class="btn btn-secondary" type="button" id="painel-copiar">Copiar link do painel</button>
+      <h1 id="feito-titulo">Seu anúncio está no jogo!</h1>
+      <p id="feito-texto">Ele já aparece nas partidas de quem joga na sua cidade, com 7 dias grátis.</p>
+      <div class="painel-link">
+        <p><strong>Seu painel</strong><br>Entre com o e-mail e a senha que você criou para ver as exibições, os cliques e os dias do seu teste grátis.</p>
+        <a class="btn" href="/anuncie/painel/">Abrir meu painel</a>
       </div>
       <a class="btn btn-secondary" href="/">Jogar myEggs</a>
     </section>
@@ -278,7 +341,7 @@
 
   <div class="tela-cheia" id="tela-cheia" role="dialog" aria-label="Prévia em tela cheia" hidden>
     <div class="panel panel-intervalo">
-      <p class="intervalo-topo">Intervalo</p>
+      <p class="intervalo-topo">Anúncio perto de você</p>
       <div id="previa-cheia"></div>
       <button class="btn btn-pular" type="button" id="fechar-cheia">Fechar a prévia</button>
     </div>
@@ -286,6 +349,8 @@
 
   <script src="/config.js"></script>
   <script src="/anuncios.js"></script>
+  <script src="/vendor/supabase-2.121.0.js" defer></script>
+  <script src="/anuncie/conta.js" defer></script>
   <script>
     (function () {
       "use strict";
@@ -309,7 +374,10 @@
           imagem_url: logo || null,
           fundo: fundo || "outro-1",
           bairro: local && local.bairro ? local.bairro : "",
-          whatsapp: true
+          cidade: local ? local.cidade : "",
+          uf: local ? local.uf : "",
+          endereco: campo("endereco").value.trim(),
+          destino: destino()
         };
       }
       function desenharPrevia() {
@@ -335,6 +403,31 @@
       $("#fechar-cheia").addEventListener("click", function () { $("#tela-cheia").hidden = true; $("#ver-cheia").focus(); });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("#tela-cheia").hidden = true; });
       form.addEventListener("input", desenharPrevia);
+
+      // ---------- destino do botão
+      var DEST = {
+        instagram: ["@ da loja no Instagram", "@sualoja", "text"],
+        facebook: ["Link ou nome da página no Facebook", "facebook.com/sualoja", "url"],
+        site: ["Endereço do site (com https)", "https://www.sualoja.com.br", "url"],
+      };
+      function destino() {
+        var r = form.querySelector('input[name="destino"]:checked');
+        return r ? r.value : "whatsapp";
+      }
+      function pintarDestino() {
+        var d = destino(), info = DEST[d];
+        var box = $("#destino-campo"), inp = $("#destino-link");
+        box.hidden = !info;
+        if (!info) return;
+        $("#destino-rotulo").textContent = info[0];
+        inp.hidden = info[2] === "none";
+        inp.placeholder = info[1];
+        inp.inputMode = info[2] === "url" ? "url" : "text";
+        if (box.dataset.d !== d) { inp.value = ""; box.dataset.d = d; }
+      }
+      form.querySelectorAll('input[name="destino"]').forEach(function (r) {
+        r.addEventListener("change", function () { pintarDestino(); desenharPrevia(); });
+      });
 
       // ---------- ramo e arte
       (BA.RAMOS || []).forEach(function (r) {
@@ -374,7 +467,7 @@
       }
       $("#ramo").addEventListener("change", pintarArtes);
 
-      // ---------- CEP -> cidade + vizinhas
+      // ---------- CEP -> cidade e bairro
       var cepPedido = "";
       function mostrarLocal(texto, erro) {
         var p = $("#local");
@@ -382,31 +475,12 @@
         p.classList.toggle("erro", !!erro);
         p.hidden = !texto;
       }
-      function pintarVizinhas() {
-        var box = $("#vizinhas");
-        box.innerHTML = "";
-        var lista = (local && local.vizinhas) || [];
-        $("#viz-bloco").hidden = !lista.length;
-        $("#viz-regiao").textContent = local && local.regiao ? "(" + local.regiao + ")" : "";
-        lista.forEach(function (c) {
-          var lab = document.createElement("label");
-          var cb = document.createElement("input");
-          cb.type = "checkbox";
-          cb.value = c.uf + "|" + c.cidade;
-          cb.checked = !!c.marcada;
-          var t = document.createElement("span");
-          t.textContent = c.cidade + " (" + c.uf + ")";
-          lab.append(cb, t);
-          box.appendChild(lab);
-        });
-      }
       function consultarCep() {
         var cep = campo("cep").value.replace(/\D/g, "");
         if (cep.length !== 8 || cep === cepPedido) return;
         cepPedido = cep;
         local = null;
         mostrarLocal("Procurando o CEP…");
-        $("#viz-bloco").hidden = true;
         fetch("/ads/cep?cep=" + cep, { cache: "no-store" })
           .then(function (r) { return r.json(); })
           .then(function (j) {
@@ -414,7 +488,6 @@
             if (!j || !j.ok) { mostrarLocal(j && j.erro ? j.erro : "Não achei esse CEP.", true); return; }
             local = j;
             mostrarLocal("📍 " + j.cidade + " (" + j.uf + ")" + (j.bairro ? " · " + j.bairro : ""));
-            pintarVizinhas();
             desenharPrevia();
           })
           .catch(function () { mostrarLocal("Não consegui consultar o CEP agora.", true); cepPedido = ""; });
@@ -423,12 +496,6 @@
         var d = this.value.replace(/\D/g, "").slice(0, 8);
         this.value = d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
         if (d.length === 8) consultarCep();
-      });
-      document.querySelectorAll("[data-viz]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var marcar = b.getAttribute("data-viz") === "todas";
-          $("#vizinhas").querySelectorAll("input").forEach(function (cb) { cb.checked = marcar; });
-        });
       });
 
       // ---------- WhatsApp com máscara
@@ -481,11 +548,16 @@
         if (!local) falta.push("um CEP válido");
         if (!campo("titulo").value.trim()) falta.push("a oferta");
         if (zap.length < 10) falta.push("o WhatsApp com DDD");
+        var email = campo("email").value.trim().toLowerCase(), senha = campo("senha").value;
+        if (!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(email)) falta.push("um e-mail válido");
+        if (senha.length < 8) falta.push("uma senha com pelo menos 8 caracteres");
+        var d = destino(), dl = $("#destino-link").value.trim();
+        if (d === "instagram" && !/^@?[A-Za-z0-9._]{1,30}$/.test(dl.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, ""))) falta.push("o @ do Instagram");
+        if (d === "facebook" && dl.length < 3) falta.push("a página do Facebook");
+        if (d === "site" && !/^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(dl)) falta.push("o endereço do site");
         if (!campo("regras").checked) falta.push("o aceite das regras");
         if (falta.length) { setStatus("Falta " + falta.join(", ") + ".", true); return; }
 
-        var vizinhas = [];
-        $("#vizinhas").querySelectorAll("input:checked").forEach(function (cb) { vizinhas.push(cb.value); });
         var botao = $("#enviar");
         botao.disabled = true;
         setStatus("Enviando…");
@@ -499,9 +571,13 @@
             texto: campo("texto").value,
             cupom: campo("cupom").value,
             whatsapp: zap,
+            email: email,
+            senha: senha,
+            destino: d,
+            destino_link: d === "whatsapp" ? "" : dl,
+            endereco: campo("endereco").value,
             responsavel: campo("responsavel").value,
             cep: local.cep,
-            vizinhas: vizinhas,
             logo: logo || null,
             fundo: fundo,
             regras: true,
@@ -511,21 +587,19 @@
           .then(function (r) { return r.json(); })
           .then(function (j) {
             if (!j || !j.ok) throw new Error(j && j.erro ? j.erro : "Não consegui enviar.");
-            var n = j.cidades || 1;
-            $("#feito-texto").textContent = "Seu anúncio está em análise. Assim que for aprovado, ele começa a aparecer no jogo para quem joga em " +
-              (j.cidade || "sua cidade") + (n > 1 ? " e em mais " + (n - 1) + (n - 1 === 1 ? " cidade vizinha" : " cidades vizinhas") : "") +
-              ". A gente avisa no seu WhatsApp.";
-            if (j.painel) {
-              var link = location.origin + j.painel;
-              $("#painel-abrir").href = j.painel;
-              $("#painel-copiar").onclick = function () {
-                var b = this;
-                (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject())
-                  .then(function () { b.textContent = "Link copiado"; })
-                  .catch(function () { window.prompt("Copie o link do seu painel:", link); });
-              };
-              $("#painel-bloco").hidden = false;
+            var cidadeTxt = j.cidade || "sua cidade";
+            if (j.no_ar) {
+              $("#feito-titulo").textContent = "Seu anúncio está no jogo!";
+              $("#feito-texto").textContent = "Ele já aparece nas partidas de quem joga em " + cidadeTxt + ", com 7 dias grátis." +
+                (j.logo_em_conferencia ? " O seu logo entra assim que a gente conferir; até lá o anúncio sai com a arte do ramo." : "");
+            } else {
+              $("#feito-titulo").textContent = "Recebemos!";
+              $("#feito-texto").textContent = "Seu anúncio passa por uma conferência rápida antes de entrar no jogo em " + cidadeTxt +
+                ". Os 7 dias grátis começam quando ele entrar no ar. A gente avisa no seu WhatsApp.";
             }
+            // já entra na conta neste aparelho: o "Abrir meu painel" abre logado
+            if (window.BrooConta) window.BrooConta.entrar(email, senha);
+            campo("senha").value = "";
             $("#formulario").hidden = true;
             $("#feito").hidden = false;
             window.scrollTo(0, 0);
@@ -537,6 +611,7 @@
       });
 
       desenharPrevia();
+      document.addEventListener("DOMContentLoaded", function () { if (window.BrooConta) window.BrooConta.olhos(form); });
     })();
   </script>
 </body>

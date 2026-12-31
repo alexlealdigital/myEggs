@@ -16,13 +16,14 @@
     body { overflow: auto; }
     .pagina { width: 100%; max-width: 480px; min-height: 100%; padding: calc(var(--safe-top) + 18px) 16px calc(var(--safe-bottom) + 84px); background: var(--sky); }
     .pagina .panel { max-width: none; animation: none; text-align: left; padding: 20px 18px; }
+    [hidden] { display: none !important; }
     h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.1; }
     h2 { margin: 22px 0 8px; font-family: var(--font-display); font-weight: 600; font-size: 20px; }
     .sub { margin: 4px 0 12px; font-size: 14px; color: #5A5370; }
     .chip { display: inline-block; padding: 5px 12px; font-size: 13px; font-weight: 900; border-radius: 999px; }
     .chip.aprovado { color: #12643B; background: #D7F5E4; }
     .chip.pendente { color: #8A5A00; background: #FFF1C9; }
-    .chip.recusado, .chip.pausado { color: #9B1C22; background: #FFE1E2; }
+    .chip.recusado, .chip.pausado, .chip.fora { color: #9B1C22; background: #FFE1E2; }
     .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
     .numero { padding: 12px 8px; text-align: center; background: #fff; border-radius: 18px; box-shadow: 0 6px 14px -8px rgba(91, 58, 40, .35); }
     .numero strong { display: block; font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.1; }
@@ -33,64 +34,172 @@
     th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #5A5370; }
     td { font-variant-numeric: tabular-nums; }
     .vazio { font-size: 14px; color: #5A5370; }
-    .aviso { margin-top: 18px; font-size: 13px; color: var(--stage); line-height: 1.45; }
-    #erro { font-size: 16px; }
+    .nota { margin-top: 18px; font-size: 13px; color: var(--stage); line-height: 1.45; }
     .voltar { display: inline-block; margin-top: 16px; color: var(--ink); font-size: 15px; }
+
+    /* Login */
+    .campo { display: block; margin: 0 0 14px; }
+    .campo > span, .campo > label { display: block; margin: 0 0 6px; font-weight: 900; font-size: 15px; }
+    .campo input {
+      width: 100%;
+      padding: 12px 14px;
+      font: 800 16px var(--font-body);
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid #EADFD2;
+      border-radius: 14px;
+    }
+    .campo input:focus { outline: none; border-color: var(--stage); box-shadow: 0 0 0 3px #E2D9FF; }
+    .senha-linha { position: relative; }
+    .senha-linha input { padding-right: 52px; }
+    .olho {
+      position: absolute; top: 50%; right: 4px; display: grid; place-items: center;
+      width: 44px; height: 44px; padding: 0; color: #6B5FA8; background: none; border: 0;
+      transform: translateY(-50%); cursor: pointer;
+    }
+    .olho[aria-pressed="true"] { color: var(--ink); }
+    .caps { display: block; margin-top: 4px; font-weight: 800; color: #B5562F; }
+    .link-botao { padding: 0; font: 900 14px var(--font-body); color: var(--stage); background: none; border: 0; text-decoration: underline; cursor: pointer; text-transform: none; letter-spacing: 0; }
+    .msg { min-height: 20px; margin: 10px 0 0; font-size: 14px; font-weight: 800; color: #5A5370; }
+    .msg.erro { color: #B5372F; }
+
+    /* Aviso do teste e do Pix */
+    .conta-aviso { margin-top: 16px; padding: 14px; border-radius: 18px; background: #F3EEFF; }
+    .conta-aviso p { margin: 0 0 10px; font-size: 15px; font-weight: 800; line-height: 1.4; }
+    .conta-aviso p:last-child { margin-bottom: 0; }
+    .conta-aviso.urgente { background: #FFF1E8; box-shadow: inset 0 0 0 2px #FFC7A8; }
+    .conta-aviso.ok { background: #E9F9F0; }
+    .conta-aviso .btn { margin: 0; }
+    .conta-aviso .btn + .btn { margin-top: 10px; }
+    .btn-anual small { display: block; font: 800 12px var(--font-body); opacity: .8; text-transform: none; letter-spacing: 0; }
+    .rodape-conta { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; font-size: 14px; }
+
+    /* Checkout da BrooStore em modal */
+    .checkout { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(26, 20, 40, .72); }
+    .checkout-caixa { position: relative; width: 100%; max-width: 460px; height: 92vh; height: 92dvh; background: #fff; border-radius: 20px 20px 0 0; overflow: hidden; align-self: end; }
+    @media (min-width: 520px) { .checkout-caixa { border-radius: 20px; align-self: center; } }
+    .checkout iframe { width: 100%; height: 100%; border: 0; }
+    .checkout-fechar {
+      position: absolute; top: 8px; right: 8px; z-index: 1; display: grid; place-items: center;
+      width: 44px; height: 44px; padding: 0; font: 900 22px var(--font-body); color: var(--ink);
+      background: #fff; border: 0; border-radius: 50%; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <main class="pagina">
-    <section class="panel">
-      <div id="carregando">Carregando o seu painel…</div>
-      <p id="erro" hidden></p>
-      <div id="conteudo" hidden>
-        <h1 id="nome"></h1>
-        <p class="sub" id="local"></p>
-        <span class="chip" id="status"></span>
+    <section class="panel" id="carregando"><p>Carregando o seu painel…</p></section>
 
-        <div class="numeros">
-          <div class="numero"><strong id="n-exib">0</strong><span>exibições</span></div>
-          <div class="numero"><strong id="n-cliq">0</strong><span>cliques</span></div>
-          <div class="numero"><strong id="n-taxa">0%</strong><span>cliques por exibição</span></div>
+    <!-- Entrar -->
+    <section class="panel" id="entrar" hidden>
+      <h1>Seu painel</h1>
+      <p class="sub">Entre com o e-mail e a senha que você criou no cadastro do anúncio.</p>
+      <form id="form-entrar" novalidate>
+        <label class="campo">
+          <span>E-mail</span>
+          <input type="email" id="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required>
+        </label>
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <div class="senha-linha">
+            <input type="password" id="senha" autocomplete="current-password" required>
+            <button type="button" class="olho" data-olho="senha" aria-label="Mostrar senha" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <small class="caps" id="caps" hidden>Caps Lock ligado</small>
         </div>
+        <button class="btn" type="submit" id="botao-entrar">Entrar</button>
+        <p class="msg" id="msg-entrar" role="status"></p>
+        <button class="link-botao" type="button" id="esqueci">Esqueci minha senha</button>
+      </form>
+      <a class="voltar" href="/anuncie/">Ainda não anuncia? Cadastre sua loja</a>
+    </section>
 
-        <h2>O seu anúncio</h2>
-        <div id="previa" class="ad-slot"></div>
+    <!-- Painel -->
+    <section class="panel" id="conteudo" hidden>
+      <h1 id="nome"></h1>
+      <p class="sub" id="local"></p>
+      <span class="chip" id="status"></span>
 
-        <h2>Últimos dias</h2>
-        <div id="dias"></div>
-
-        <h2>Por cidade</h2>
-        <div id="cidades"></div>
-
-        <p class="aviso">Os números são atualizados a cada exibição. A cidade de quem joga é aproximada, calculada pela conexão de internet. Este link é só seu: não compartilhe.</p>
+      <div class="conta-aviso" id="conta-aviso">
+        <p id="conta-texto"></p>
+        <p id="conta-acao-linha" hidden>
+          <button class="btn" type="button" id="pagar">Pagar R$ 29,90 no Pix</button>
+          <button class="btn btn-secondary btn-anual" type="button" id="pagar-anual" hidden>Plano anual · R$ 299 <small>(sai R$ 24,92 por mês)</small></button>
+        </p>
+        <p id="conta-fale" hidden><a class="btn btn-secondary" id="fale" href="/anuncie/" target="_blank" rel="noopener">Falar com a gente</a></p>
       </div>
-      <a class="voltar" href="/anuncie/">Anuncie no myEggs</a>
+
+      <div class="numeros">
+        <div class="numero"><strong id="n-exib">0</strong><span>exibições</span></div>
+        <div class="numero"><strong id="n-cliq">0</strong><span>cliques</span></div>
+        <div class="numero"><strong id="n-taxa">0%</strong><span>cliques por exibição</span></div>
+      </div>
+
+      <h2>O seu anúncio</h2>
+      <div id="previa" class="ad-slot"></div>
+
+      <h2>Últimos dias</h2>
+      <div id="dias"></div>
+
+      <h2>Por cidade</h2>
+      <div id="cidades"></div>
+
+      <p class="nota">Os números são atualizados a cada exibição. A cidade de quem joga é aproximada, calculada pela conexão de internet. Não há cobrança automática: o anúncio só continua no ar com o Pix pago.</p>
+      <div class="rodape-conta">
+        <span id="conta-email"></span>
+        <button class="link-botao" type="button" id="sair">Sair</button>
+      </div>
+    </section>
+
+    <section class="panel" id="erro-geral" hidden>
+      <p id="erro-texto"></p>
+      <a class="voltar" href="/anuncie/painel/">Tentar de novo</a>
     </section>
   </main>
 
+  <div class="checkout" id="checkout" role="dialog" aria-label="Pagamento por Pix" hidden>
+    <div class="checkout-caixa">
+      <button class="checkout-fechar" type="button" id="checkout-fechar" aria-label="Fechar o pagamento">×</button>
+      <iframe id="checkout-frame" title="Pagamento da BrooStore" allow="clipboard-write; payment"></iframe>
+    </div>
+  </div>
+
+  <script src="/config.js"></script>
   <script src="/anuncios.js"></script>
+  <script src="/vendor/supabase-2.121.0.js"></script>
+  <script src="/anuncie/conta.js"></script>
   <script>
     (function () {
       "use strict";
       var $ = function (s) { return document.querySelector(s); };
+      var AD = ((window.MYEGGS_CONFIG || {}).ANUNCIOS) || {};
+      var BC = window.BrooConta;
+      var ORIGEM_CHECKOUT = "https://mercadopago-final.onrender.com";
+      var CHAVE_PAGAMENTO = "myeggs_pix_ref";
       var fmt = function (n) { return Number(n || 0).toLocaleString("pt-BR"); };
-      var STATUS = {
-        pendente: "Em análise",
-        aprovado: "No ar",
-        pausado: "Pausado",
-        recusado: "Recusado"
+      var dataBR = function (iso) {
+        var d = new Date(iso);
+        return isNaN(d) ? "" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
       };
+      var STATUS = { pendente: "Em conferência", aprovado: "No ar", pausado: "Pausado", recusado: "Recusado" };
+      var ultimo = null;
+
+      function mostrar(id) {
+        ["carregando", "entrar", "conteudo", "erro-geral"].forEach(function (s) { $("#" + s).hidden = s !== id; });
+      }
+      function msgEntrar(t, erro) {
+        $("#msg-entrar").textContent = t || "";
+        $("#msg-entrar").classList.toggle("erro", !!erro);
+      }
+
+      // ---------- tabelas
       var sem = function (s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); };
       var nomes = {};
       function titulo(s) {
         if (nomes[s]) return nomes[s];
         return String(s || "").replace(/(^|\s)\S/g, function (l) { return l.toUpperCase(); });
-      }
-      function erro(msg) {
-        $("#carregando").hidden = true;
-        $("#erro").textContent = msg;
-        $("#erro").hidden = false;
       }
       function tabela(linhas, primeira, rotulo) {
         if (!linhas.length) {
@@ -112,44 +221,210 @@
         return t;
       }
 
-      var t = new URLSearchParams(location.search).get("t") || "";
-      if (!/^[0-9a-f-]{36}$/i.test(t)) { erro("Este link de painel não está completo. Confira o link que você recebeu no cadastro."); return; }
+      // ---------- aviso do teste grátis e do Pix
+      function pintarConta(a, c) {
+        var aviso = $("#conta-aviso"), texto = $("#conta-texto");
+        var pagar = $("#conta-acao-linha"), fale = $("#conta-fale");
+        aviso.className = "conta-aviso";
+        pagar.hidden = true;
+        fale.hidden = true;
+        var dias = c.dias_restantes, ate = c.ativo_ate ? dataBR(c.ativo_ate) : "";
+        var plural = function (n) { return n === 1 ? "1 dia" : n + " dias"; };
 
-      fetch("/ads/painel?t=" + encodeURIComponent(t), { cache: "no-store" })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          if (!j || !j.ok) throw new Error(j && j.erro ? j.erro : "Não consegui abrir o painel.");
-          var a = j.anuncio || {};
-          if (a.cidade) nomes[sem(a.cidade)] = a.cidade;
-          $("#nome").textContent = a.anunciante || "Seu anúncio";
-          var cidades = Number(a.n_cidades || 1);
-          $("#local").textContent = (a.cidade || "") + (a.uf ? " (" + a.uf + ")" : "") +
-            (cidades > 1 ? " e mais " + (cidades - 1) + (cidades - 1 === 1 ? " cidade vizinha" : " cidades vizinhas") : "");
-          var st = a.ativo === false ? "pausado" : (a.status || "pendente");
-          $("#status").textContent = STATUS[st] || st;
-          $("#status").className = "chip " + st;
+        if (a.status === "pendente") {
+          texto.textContent = "Seu anúncio está numa conferência rápida antes de entrar no jogo. Os 7 dias grátis começam quando ele entrar no ar.";
+        } else if (a.status === "recusado" || a.status === "pausado") {
+          texto.textContent = a.status === "recusado"
+            ? "Seu anúncio não foi aprovado. Fale com a gente para ajustar e mandar de novo."
+            : "Seu anúncio está pausado. Fale com a gente.";
+          aviso.classList.add("urgente");
+          fale.hidden = false;
+        } else if (!c.no_ar) {
+          texto.textContent = "Seu anúncio saiu do ar" + (ate ? " em " + ate : "") + ". Pague no Pix e ele volta na hora: R$ 29,90 por 30 dias ou R$ 299 por 1 ano.";
+          aviso.classList.add("urgente");
+          pagar.hidden = false;
+          $("#pagar").textContent = "Pagar R$ 29,90 e voltar ao ar";
+        } else if (!c.ja_pagou) {
+          texto.textContent = "Teste grátis: falta" + (dias === 1 ? " " : "m ") + plural(dias) + " (até " + ate + "). " +
+            "Para continuar no ar depois, pague no Pix: R$ 29,90 por mês ou R$ 299 por ano. Os dias que sobrarem do teste não se perdem.";
+          if (dias <= 2) aviso.classList.add("urgente");
+          pagar.hidden = false;
+          $("#pagar").textContent = "Pagar R$ 29,90 no Pix";
+        } else {
+          texto.textContent = "No ar até " + ate + " (" + plural(dias) + "). Cada pagamento soma os dias do plano ao que você já tem.";
+          aviso.classList.add(dias <= 3 ? "urgente" : "ok");
+          pagar.hidden = false;
+          $("#pagar").textContent = "Renovar por mais 30 dias · R$ 29,90";
+          $("#pagar").className = dias <= 3 ? "btn" : "btn btn-secondary";
+        }
+        if (a.imagem_url && c.logo_ok === false) texto.textContent += " O seu logo aparece no jogo assim que a gente conferir.";
+        // o anual aparece junto do mensal (e no mesmo destaque quando é a hora de pagar)
+        var anual = $("#pagar-anual");
+        anual.hidden = pagar.hidden || !(Number(AD.planoAnual) > 0);
+        if (!pagar.hidden && !(Number(AD.planoMensal) > 0)) {
+          pagar.hidden = true;
+          texto.textContent += " O pagamento por Pix abre aqui em breve.";
+        }
+      }
 
-          var ex = Number((j.total || {}).exibicoes || 0), cl = Number((j.total || {}).cliques || 0);
-          $("#n-exib").textContent = fmt(ex);
-          $("#n-cliq").textContent = fmt(cl);
-          $("#n-taxa").textContent = ex ? (cl / ex * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "0%";
+      function pintar(j) {
+        ultimo = j;
+        var a = j.anuncio, c = j.conta || {};
+        if (!a) {
+          $("#nome").textContent = "Nenhum anúncio nesta conta";
+          $("#local").textContent = "";
+          $("#status").hidden = true;
+          $("#conta-texto").textContent = "Cadastre a oferta da sua loja: leva 2 minutos e tem 7 dias grátis.";
+          $("#conta-acao-linha").hidden = true;
+          $("#conta-fale").hidden = false;
+          $("#fale").textContent = "Cadastrar meu anúncio";
+          $("#fale").href = "/anuncie/cadastrar/";
+          $("#fale").removeAttribute("target");
+          mostrar("conteudo");
+          return;
+        }
+        if (a.cidade) nomes[sem(a.cidade)] = a.cidade;
+        $("#nome").textContent = a.anunciante || "Seu anúncio";
+        $("#local").textContent = (a.cidade || "") + (a.uf ? " (" + a.uf + ")" : "");
+        var fora = a.status === "aprovado" && !c.no_ar;
+        $("#status").hidden = false;
+        $("#status").textContent = fora ? "Fora do ar" : (STATUS[a.status] || a.status);
+        $("#status").className = "chip " + (fora ? "fora" : a.status);
+        $("#conta-email").textContent = c.email || "";
+        pintarConta(a, c);
 
-          if (window.BrooAnuncios && window.BrooAnuncios.previa) {
-            $("#previa").appendChild(window.BrooAnuncios.previa({
-              anunciante: a.anunciante, titulo: a.titulo, texto: a.texto, cupom: a.cupom,
-              imagem_url: a.imagem_url, fundo: a.fundo, bairro: a.bairro, whatsapp: true
-            }, a.cidade));
-          }
-          $("#dias").appendChild(tabela(j.dias || [], "Dia", function (l) {
-            var p = String(l.dia).split("-"); return p.length === 3 ? p[2] + "/" + p[1] : l.dia;
-          }));
-          $("#cidades").appendChild(tabela(j.cidades || [], "Cidade", function (l) {
-            return l.cidade ? titulo(l.cidade) : "Não identificada";
-          }));
-          $("#carregando").hidden = true;
-          $("#conteudo").hidden = false;
-        })
-        .catch(function (e) { erro(e.message || "Não consegui abrir o painel agora."); });
+        var t = j.total || {}, ex = Number(t.exibicoes || 0), cl = Number(t.cliques || 0);
+        $("#n-exib").textContent = fmt(ex);
+        $("#n-cliq").textContent = fmt(cl);
+        $("#n-taxa").textContent = ex ? (cl / ex * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "0%";
+
+        var pv = $("#previa");
+        pv.innerHTML = "";
+        if (window.BrooAnuncios && window.BrooAnuncios.previa) {
+          pv.appendChild(window.BrooAnuncios.previa({
+            anunciante: a.anunciante, titulo: a.titulo, texto: a.texto, cupom: a.cupom,
+            imagem_url: a.imagem_url, fundo: a.fundo, bairro: a.bairro, cidade: a.cidade, uf: a.uf,
+            endereco: a.endereco, destino: a.destino
+          }, a.cidade));
+        }
+        $("#dias").innerHTML = "";
+        $("#dias").appendChild(tabela(j.dias || [], "Dia", function (l) {
+          var p = String(l.dia).split("-"); return p.length === 3 ? p[2] + "/" + p[1] : l.dia;
+        }));
+        $("#cidades").innerHTML = "";
+        $("#cidades").appendChild(tabela(j.cidades || [], "Cidade", function (l) {
+          return l.cidade ? titulo(l.cidade) : "Não identificada";
+        }));
+        if (AD.whatsapp) $("#fale").href = "https://wa.me/" + String(AD.whatsapp).replace(/\D/g, "");
+        mostrar("conteudo");
+      }
+
+      function carregar() {
+        return BC.minhaConta().then(function (j) {
+          if (!j) { mostrar("entrar"); return null; }
+          pintar(j);
+          return j;
+        });
+      }
+
+      // ---------- entrar / sair / esqueci
+      $("#form-entrar").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var b = $("#botao-entrar");
+        b.disabled = true;
+        b.textContent = "Entrando…";
+        msgEntrar("");
+        BC.entrar($("#email").value, $("#senha").value).then(function (r) {
+          if (r !== "ok") throw new Error(r);
+          $("#senha").value = "";
+          return carregar();
+        }).catch(function (err) {
+          msgEntrar(err.message || BC.MSG.falha, true);
+        }).then(function () {
+          b.disabled = false;
+          b.textContent = "Entrar";
+        });
+      });
+      $("#esqueci").addEventListener("click", function () {
+        var email = $("#email").value.trim();
+        if (!BC.EMAIL_VALIDO.test(email)) {
+          msgEntrar("Digite o seu e-mail acima e toque de novo em \"Esqueci minha senha\".", true);
+          $("#email").focus();
+          return;
+        }
+        msgEntrar("Enviando…");
+        BC.esqueci(email).then(function (m) { msgEntrar(m, m !== BC.MSG.linkEnviado); });
+      });
+      $("#sair").addEventListener("click", function () {
+        BC.sair().then(function () { mostrar("entrar"); });
+      });
+      BC.olhos(document);
+
+      // ---------- Pix no checkout da BrooStore, sem sair da página
+      var botaoQueAbriu = null;
+      function abrirCheckout(produto, botao) {
+        if (!ultimo || !ultimo.conta || !ultimo.conta.email || !(Number(produto) > 0)) return;
+        botaoQueAbriu = botao;
+        var u = new URL(ORIGEM_CHECKOUT + "/comprar.html");
+        u.searchParams.set("produto", String(produto));
+        u.searchParams.set("email", ultimo.conta.email);
+        u.searchParams.set("nome", (ultimo.anuncio && ultimo.anuncio.anunciante) || "");
+        u.searchParams.set("modo", "modal");
+        u.searchParams.set("return", location.origin + "/anuncie/painel/");
+        $("#checkout-frame").src = u.toString();
+        $("#checkout").hidden = false;
+        $("#checkout-fechar").focus();
+      }
+      function fecharCheckout() {
+        $("#checkout").hidden = true;
+        $("#checkout-frame").src = "about:blank";
+        if (botaoQueAbriu) botaoQueAbriu.focus();
+      }
+      $("#pagar").addEventListener("click", function () { abrirCheckout(AD.planoMensal, this); });
+      $("#pagar-anual").addEventListener("click", function () { abrirCheckout(AD.planoAnual, this); });
+      $("#checkout-fechar").addEventListener("click", fecharCheckout);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#checkout").hidden) fecharCheckout(); });
+
+      /** Depois do Pix: a BrooStore grava a licença aqui em segundos; espera o anúncio ganhar os dias. */
+      function aguardarPagamento() {
+        var antes = ultimo && ultimo.conta ? ultimo.conta.ativo_ate : null;
+        $("#conta-texto").textContent = "Pagamento recebido! Atualizando o seu anúncio…";
+        $("#conta-acao-linha").hidden = true;
+        var tentativas = 0;
+        (function checar() {
+          BC.minhaConta().then(function (j) {
+            var depois = j && j.conta ? j.conta.ativo_ate : null;
+            if (depois && depois !== antes) {
+              try { sessionStorage.removeItem(CHAVE_PAGAMENTO); } catch (e) {}
+              pintar(j);
+              $("#conta-texto").textContent = "Pagamento confirmado! Seu anúncio fica no ar até " + dataBR(depois) + ".";
+              return;
+            }
+            if (++tentativas < 40) setTimeout(checar, 3000);
+            else $("#conta-texto").textContent = "Pagamento recebido. O anúncio é atualizado em alguns minutos; se não mudar, fale com a gente.";
+          }).catch(function () { if (++tentativas < 40) setTimeout(checar, 3000); });
+        })();
+      }
+      window.addEventListener("message", function (e) {
+        if (e.origin !== ORIGEM_CHECKOUT || !e.data || e.data.origem !== "broostore") return;
+        if (e.data.tipo === "pix_gerado") {
+          try { sessionStorage.setItem(CHAVE_PAGAMENTO, String(e.data.ref || "")); } catch (err) {}
+        } else if (e.data.tipo === "pago") {
+          fecharCheckout();
+          aguardarPagamento();
+        } else if (e.data.tipo === "fechar") {
+          fecharCheckout();
+        }
+      });
+
+      // ---------- início
+      BC.sessao().then(function (s) {
+        if (!s) { mostrar("entrar"); return; }
+        return carregar();
+      }).catch(function () {
+        $("#erro-texto").textContent = "Não consegui abrir o painel agora. Confira a internet e tente de novo.";
+        mostrar("erro-geral");
+      });
     })();
   </script>
 </body>

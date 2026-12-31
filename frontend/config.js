@@ -15,13 +15,18 @@
     //   anuncie:  página "Anuncie aqui"
     //   whatsapp: número para o anunciante falar com a gente, só dígitos
     //             com 55 e DDD (ex.: "5561900000000"). Vazio = Instagram da Lizards.
-    //   preco:    texto do preço na página Anuncie (ex.: "R$ 29 por semana"). Vazio = não mostra.
+    //   preco:    texto do preço na página Anuncie. Vazio = não mostra.
+    //   planoMensal / planoAnual: ids dos produtos "myEggs Anúncios — 30 dias" e
+    //             "— Anual" na BrooStore (o seed scripts/seed_planos_myeggs.py mostra os ids).
+    //             0 = esse plano ainda não aparece no painel.
     ANUNCIOS: {
       jogo: "myeggs",
       nomeJogo: "myEggs",
       anuncie: "/anuncie/",
       whatsapp: "",
-      preco: ""
+      preco: "7 dias grátis. Depois, R$ 29,90 por mês ou R$ 299 por ano no Pix, só se quiser continuar. Sem cobrança automática.",
+      planoMensal: 0,
+      planoAnual: 0
     },
 
     // Sprites. Se um arquivo não existir, o jogo desenha a versão vetorial.

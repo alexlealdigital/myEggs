@@ -506,7 +506,7 @@ body {
   transition: transform .1s;
   animation: panel-in .35s cubic-bezier(.2, 1.3, .4, 1);
 }
-.ad-card:active { transform: scale(.98); }
+a.ad-card:active { transform: scale(.98); }
 .ad-card:focus-visible { outline: 3px solid var(--stage); outline-offset: 3px; }
 .ad-tag {
   align-self: flex-start;
@@ -567,7 +567,9 @@ body {
 
 /* Cartão com a arte do ramo no topo (fundo da galeria + logo) */
 .ad-card--arte { padding: 0 0 14px; overflow: hidden; gap: 10px; }
-.ad-card--arte > :not(.ad-arte) { margin-left: 14px; margin-right: 14px; }
+.ad-card--arte .ad-alvo--topo > :not(.ad-arte),
+.ad-card--arte > .ad-local,
+.ad-card--arte > .ad-alvo--baixo { margin-left: 14px; margin-right: 14px; }
 .ad-arte {
   position: relative;
   display: block;
@@ -609,6 +611,71 @@ body {
   box-shadow: 0 6px 14px -4px rgba(43, 37, 64, .4);
 }
 .ad-card--arte .ad-titulo { font-size: 22px; }
+
+/* Nome da loja grande, oferta abaixo, localização com pin */
+.ad-loja { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1.08; color: var(--ink); }
+.ad-oferta { font-size: 16px; font-weight: 900; line-height: 1.25; color: var(--stage); }
+/* Áreas tocáveis do cartão: o anúncio (destino escolhido) e o endereço (mapa) */
+.ad-alvo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 16px;
+}
+.ad-alvo:focus-visible, .ad-local:focus-visible { outline: 3px solid var(--stage); outline-offset: 3px; }
+.ad-alvo:active { transform: scale(.985); }
+.ad-local {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -2px;
+  text-decoration: none;
+  color: var(--stage);
+  -webkit-tap-highlight-color: transparent;
+}
+.ad-end { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 14px; font-weight: 800; }
+.ad-end-txt {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.ad-pin { font-size: 14px; text-decoration: none; }
+.ad-chegar {
+  flex: 0 0 auto;
+  padding: 5px 10px 4px;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  color: var(--stage);
+  background: #F6F2FF;
+  border: 2px solid #E2D9FF;
+  border-radius: 999px;
+}
+.ad-local:active .ad-chegar { background: #E9E2FF; }
+
+/* Botão conforme o destino escolhido pelo lojista */
+.ad-botao--instagram {
+  background: linear-gradient(90deg, #F9A13A 0%, #E1306C 50%, #8A3AB9 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 4px 0 #8B2560;
+}
+.ad-botao--facebook {
+  background: linear-gradient(180deg, #4C8DF6 0%, #1877F2 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 4px 0 #0F55B3;
+}
+.ad-botao--site, .ad-botao--mapa {
+  background: linear-gradient(180deg, #8E7CF5 0%, #6A55E0 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 4px 0 #4936B0;
+}
+
+/* No intervalo o título "Anúncio perto de você" já identifica: a etiqueta da arte sai */
+.panel-intervalo .ad-arte .ad-tag { display: none; }
 
 /* ---------- Ranking em sanfona + "Anuncie aqui" (capa) ---------- */
 .duo {
