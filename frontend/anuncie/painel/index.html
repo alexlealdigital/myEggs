@@ -125,7 +125,7 @@
       <div class="conta-aviso" id="conta-aviso">
         <p id="conta-texto"></p>
         <p id="conta-acao-linha" hidden>
-          <button class="btn" type="button" id="pagar">Pagar R$ 29,90 no Pix</button>
+          <button class="btn" type="button" id="pagar">Pagar R$ 29,90 · Pix ou cartão</button>
           <button class="btn btn-secondary btn-anual" type="button" id="pagar-anual" hidden>Plano anual · R$ 299 <small>(sai R$ 24,92 por mês)</small></button>
         </p>
         <p id="conta-fale" hidden><a class="btn btn-secondary" id="fale" href="/anuncie/" target="_blank" rel="noopener">Falar com a gente</a></p>
@@ -146,7 +146,7 @@
       <h2>Por cidade</h2>
       <div id="cidades"></div>
 
-      <p class="nota">Os números são atualizados a cada exibição. A cidade de quem joga é aproximada, calculada pela conexão de internet. Não há cobrança automática: o anúncio só continua no ar com o Pix pago.</p>
+      <p class="nota">Os números são atualizados a cada exibição. A cidade de quem joga é aproximada, calculada pela conexão de internet. Não há cobrança automática: o anúncio só continua no ar com o pagamento em dia.</p>
       <div class="rodape-conta">
         <span id="conta-email"></span>
         <button class="link-botao" type="button" id="sair">Sair</button>
@@ -159,7 +159,7 @@
     </section>
   </main>
 
-  <div class="checkout" id="checkout" role="dialog" aria-label="Pagamento por Pix" hidden>
+  <div class="checkout" id="checkout" role="dialog" aria-label="Pagamento por Pix ou cartão" hidden>
     <div class="checkout-caixa">
       <button class="checkout-fechar" type="button" id="checkout-fechar" aria-label="Fechar o pagamento">×</button>
       <iframe id="checkout-frame" title="Pagamento da BrooStore" allow="clipboard-write; payment"></iframe>
@@ -240,16 +240,16 @@
           aviso.classList.add("urgente");
           fale.hidden = false;
         } else if (!c.no_ar) {
-          texto.textContent = "Seu anúncio saiu do ar" + (ate ? " em " + ate : "") + ". Pague no Pix e ele volta na hora: R$ 29,90 por 30 dias ou R$ 299 por 1 ano.";
+          texto.textContent = "Seu anúncio saiu do ar" + (ate ? " em " + ate : "") + ". Pague no Pix ou no cartão e ele volta na hora: R$ 29,90 por 30 dias ou R$ 299 por 1 ano.";
           aviso.classList.add("urgente");
           pagar.hidden = false;
           $("#pagar").textContent = "Pagar R$ 29,90 e voltar ao ar";
         } else if (!c.ja_pagou) {
           texto.textContent = "Teste grátis: falta" + (dias === 1 ? " " : "m ") + plural(dias) + " (até " + ate + "). " +
-            "Para continuar no ar depois, pague no Pix: R$ 29,90 por mês ou R$ 299 por ano. Os dias que sobrarem do teste não se perdem.";
+            "Para continuar no ar depois, pague no Pix ou no cartão: R$ 29,90 por mês ou R$ 299 por ano. Os dias que sobrarem do teste não se perdem.";
           if (dias <= 2) aviso.classList.add("urgente");
           pagar.hidden = false;
-          $("#pagar").textContent = "Pagar R$ 29,90 no Pix";
+          $("#pagar").textContent = "Pagar R$ 29,90 · Pix ou cartão";
         } else {
           texto.textContent = "No ar até " + ate + " (" + plural(dias) + "). Cada pagamento soma os dias do plano ao que você já tem.";
           aviso.classList.add(dias <= 3 ? "urgente" : "ok");
@@ -263,7 +263,7 @@
         anual.hidden = pagar.hidden || !(Number(AD.planoAnual) > 0);
         if (!pagar.hidden && !(Number(AD.planoMensal) > 0)) {
           pagar.hidden = true;
-          texto.textContent += " O pagamento por Pix abre aqui em breve.";
+          texto.textContent += " O pagamento abre aqui em breve.";
         }
       }
 

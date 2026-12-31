@@ -24,7 +24,7 @@
       nomeJogo: "myEggs",
       anuncie: "/anuncie/",
       whatsapp: "",
-      preco: "7 dias grátis. Depois, R$ 29,90 por mês ou R$ 299 por ano no Pix, só se quiser continuar. Sem cobrança automática.",
+      preco: "7 dias grátis. Depois, R$ 29,90 por mês ou R$ 299 por ano, no Pix ou no cartão, só se quiser continuar. Sem cobrança automática.",
       planoMensal: 9124,
       planoAnual: 9125
     },
