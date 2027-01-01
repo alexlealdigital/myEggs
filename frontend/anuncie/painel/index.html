@@ -24,6 +24,12 @@
     .chip.aprovado { color: #12643B; background: #D7F5E4; }
     .chip.pendente { color: #8A5A00; background: #FFF1C9; }
     .chip.recusado, .chip.pausado, .chip.fora { color: #9B1C22; background: #FFE1E2; }
+    .na-cidade { margin-top: 14px; padding: 12px 14px; background: #fff; border-radius: 18px; box-shadow: 0 6px 14px -8px rgba(91, 58, 40, .35); }
+    .na-cidade-titulo { margin: 0 0 6px; font-size: 13px; font-weight: 900; color: #5A5370; }
+    .na-cidade-titulo small { font-weight: 800; }
+    .na-cidade-linha { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-top: 1px solid rgba(43, 37, 64, .08); }
+    .na-cidade-linha span { font-size: 16px; font-weight: 900; }
+    .na-cidade-linha strong { font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
     .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
     .numero { padding: 12px 8px; text-align: center; background: #fff; border-radius: 18px; box-shadow: 0 6px 14px -8px rgba(91, 58, 40, .35); }
     .numero strong { display: block; font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.1; }
@@ -125,10 +131,16 @@
       <div class="conta-aviso" id="conta-aviso">
         <p id="conta-texto"></p>
         <p id="conta-acao-linha" hidden>
-          <button class="btn" type="button" id="pagar">Pagar R$ 29,90 · Pix ou cartão</button>
+          <button class="btn btn-anual" type="button" id="pagar">Pagar R$ 29,90 <small>Pix ou cartão · 30 dias</small></button>
           <button class="btn btn-secondary btn-anual" type="button" id="pagar-anual" hidden>Plano anual · R$ 299 <small>(sai R$ 24,92 por mês)</small></button>
         </p>
         <p id="conta-fale" hidden><a class="btn btn-secondary" id="fale" href="/anuncie/" target="_blank" rel="noopener">Falar com a gente</a></p>
+      </div>
+
+      <div class="na-cidade" id="na-cidade" hidden>
+        <p class="na-cidade-titulo">Partidas nos últimos 7 dias <small id="n-jogos"></small></p>
+        <div class="na-cidade-linha"><span>Brasil</span><strong id="n-brasil">0</strong></div>
+        <div class="na-cidade-linha"><span id="n-cidade-nome">Sua cidade</span><strong id="n-cidade">0</strong></div>
       </div>
 
       <div class="numeros">
@@ -222,6 +234,13 @@
       }
 
       // ---------- aviso do teste grátis e do Pix
+      function rotuloPagar(t) {
+        var b = $("#pagar");
+        b.textContent = t + " ";
+        var s = document.createElement("small");
+        s.textContent = "Pix ou cartão · 30 dias";
+        b.appendChild(s);
+      }
       function pintarConta(a, c) {
         var aviso = $("#conta-aviso"), texto = $("#conta-texto");
         var pagar = $("#conta-acao-linha"), fale = $("#conta-fale");
@@ -243,19 +262,19 @@
           texto.textContent = "Seu anúncio saiu do ar" + (ate ? " em " + ate : "") + ". Pague no Pix ou no cartão e ele volta na hora: R$ 29,90 por 30 dias ou R$ 299 por 1 ano.";
           aviso.classList.add("urgente");
           pagar.hidden = false;
-          $("#pagar").textContent = "Pagar R$ 29,90 e voltar ao ar";
+          rotuloPagar("Pagar R$ 29,90 e voltar ao ar");
         } else if (!c.ja_pagou) {
           texto.textContent = "Teste grátis: falta" + (dias === 1 ? " " : "m ") + plural(dias) + " (até " + ate + "). " +
             "Para continuar no ar depois, pague no Pix ou no cartão: R$ 29,90 por mês ou R$ 299 por ano. Os dias que sobrarem do teste não se perdem.";
           if (dias <= 2) aviso.classList.add("urgente");
           pagar.hidden = false;
-          $("#pagar").textContent = "Pagar R$ 29,90 · Pix ou cartão";
+          rotuloPagar("Pagar R$ 29,90");
         } else {
           texto.textContent = "No ar até " + ate + " (" + plural(dias) + "). Cada pagamento soma os dias do plano ao que você já tem.";
           aviso.classList.add(dias <= 3 ? "urgente" : "ok");
           pagar.hidden = false;
-          $("#pagar").textContent = "Renovar por mais 30 dias · R$ 29,90";
-          $("#pagar").className = dias <= 3 ? "btn" : "btn btn-secondary";
+          rotuloPagar("Renovar · R$ 29,90");
+          $("#pagar").className = dias <= 3 ? "btn btn-anual" : "btn btn-secondary btn-anual";
         }
         if (a.imagem_url && c.logo_ok === false) texto.textContent += " O seu logo aparece no jogo assim que a gente conferir.";
         // o anual aparece junto do mensal (e no mesmo destaque quando é a hora de pagar)
@@ -291,6 +310,18 @@
         $("#status").textContent = fora ? "Fora do ar" : (STATUS[a.status] || a.status);
         $("#status").className = "chip " + (fora ? "fora" : a.status);
         $("#conta-email").textContent = c.email || "";
+        if (c.partidas_cidade_7d != null && a.cidade) {
+          $("#n-brasil").textContent = fmt(c.partidas_brasil_7d);
+          $("#n-cidade-nome").textContent = a.cidade;
+          $("#n-cidade").textContent = fmt(c.partidas_cidade_7d);
+          // só os jogos que contaram partidas de verdade na semana
+          var NOMES = { myeggs: "myEggs", ceo: "CEO em Apuros", fujao: "Pega o Fujão", cadeirada: "Cadeirada" };
+          var jogos = (c.jogos_7d || []).map(function (id) { return NOMES[id] || id; });
+          $("#n-jogos").textContent = jogos.length
+            ? "(" + (jogos.length > 1 ? jogos.slice(0, -1).join(", ") + " e " + jogos[jogos.length - 1] : jogos[0]) + ")"
+            : "";
+          $("#na-cidade").hidden = false;
+        }
         pintarConta(a, c);
 
         var t = j.total || {}, ex = Number(t.exibicoes || 0), cl = Number(t.cliques || 0);

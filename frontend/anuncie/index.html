@@ -68,6 +68,7 @@
       box-shadow: 0 3px 0 #E0A21C;
     }
     .preco { margin: 14px 0 0; font-size: 18px; }
+    .sua-cidade { margin: 10px 0 0; padding: 10px 12px; font-size: 14px; font-weight: 800; line-height: 1.4; color: #5A5370; background: #F3EEFF; border-radius: 14px; }
     .preco[hidden] { display: none; }
     .nota { margin: 14px 0 0; font-size: 13px; font-weight: 700; color: var(--stage); }
     a.btn { text-decoration: none; margin-top: 18px; }
@@ -82,14 +83,13 @@
 
       <div class="numeros">
         <span class="numero" id="n-total">…</span>
-        <span class="numero-rotulo">partidas jogadas no Brasil</span>
-        <span class="numero" id="n-local">…</span>
-        <span class="numero-rotulo" id="n-local-rotulo">partidas nos últimos 7 dias na sua região</span>
+        <span class="numero-rotulo">partidas jogadas no myEggs no Brasil</span>
       </div>
+      <p class="sua-cidade">Seu anúncio aparece para quem joga na sua cidade. Os números da sua cidade ficam no seu painel, e você confere durante os 7 dias grátis, antes de pagar.</p>
 
       <ol class="passos">
         <li>Você preenche o nome da loja e a oferta, envia o logo e o cupom de desconto, se quiser. Leva 2 minutos.</li>
-        <li>Seu anúncio aparece durante as partidas de quem joga na sua cidade, com botão direto para o seu WhatsApp, Instagram, Facebook, site ou mapa.</li>
+        <li>Seu anúncio aparece durante as partidas de quem joga na sua cidade, com botão direto para o seu WhatsApp, Instagram, Facebook ou site.</li>
         <li>No seu painel, você acompanha quantas vezes o anúncio apareceu e quantas pessoas clicaram.</li>
       </ol>
 
@@ -131,29 +131,15 @@
           .catch(function () { $("#n-total").textContent = "—"; });
       }
 
-      // Estimativa da região de quem abriu a página (últimos 7 dias)
+      // Cidade de quem abriu a página: só para a mensagem de "Tirar dúvidas".
+      // Os números da cidade ficam no painel do anunciante (conferidos no teste grátis).
       fetch("/ads/numeros?jogo=" + encodeURIComponent(AD.jogo || "myeggs"), { cache: "no-store" })
         .then(function (r) { return r.json(); })
         .then(function (j) {
-          if (!j || !j.semana) throw new Error("sem dados");
-          var s = j.semana;
-          if (j.cidade && s.semana_cidade > 0) {
-            cidadeTxt = j.cidade;
-            $("#n-local").textContent = fmt(s.semana_cidade);
-            $("#n-local-rotulo").textContent = "partidas nos últimos 7 dias em " + j.cidade;
-          } else if (j.uf && s.semana_uf > 0) {
-            cidadeTxt = j.uf;
-            $("#n-local").textContent = fmt(s.semana_uf);
-            $("#n-local-rotulo").textContent = "partidas nos últimos 7 dias no seu estado (" + j.uf + ")";
-          } else {
-            $("#n-local").textContent = fmt(s.semana_brasil || 0);
-            $("#n-local-rotulo").textContent = "partidas nos últimos 7 dias no Brasil";
-          }
+          cidadeTxt = (j && (j.cidade || j.uf)) || "";
           contato();
         })
-        .catch(function () {
-          $("#n-local").textContent = "—";
-        });
+        .catch(function () {});
     })();
   </script>
 </body>

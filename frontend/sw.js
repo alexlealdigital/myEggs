@@ -1,6 +1,6 @@
 /* myEggs — service worker
    Troque VERSION a cada deploy que mudar arquivos (o subir-github.bat faz isso sozinho). */
-const VERSION = "myeggs-20261231-102613";
+const VERSION = "myeggs-20270101-121355";
 const CORE = [
   "./",
   "./index.html",
